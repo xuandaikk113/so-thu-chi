@@ -12,7 +12,7 @@ val keyFile = rootProject.file("key.properties")
 val key = Properties().apply { if (keyFile.exists()) keyFile.reader().use { load(it) } }
 
 android {
-    namespace = "vn.sothuchi.app"
+    namespace = "com.daixlabs.sothuchi"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -26,7 +26,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "vn.sothuchi.app"
+        applicationId = "com.daixlabs.sothuchi"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 29

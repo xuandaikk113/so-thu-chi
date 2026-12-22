@@ -1,4 +1,4 @@
-package vn.sothuchi.app
+package com.daixlabs.sothuchi
 
 import android.app.Activity
 import android.content.ContentValues
@@ -19,7 +19,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "vn.sothuchi.app/backup")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.daixlabs.sothuchi/backup")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "write" -> inBackground(result) { write(call.argument("json")!!, call.argument("old")) }

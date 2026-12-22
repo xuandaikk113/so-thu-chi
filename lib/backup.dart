@@ -7,7 +7,7 @@ import 'models.dart';
 import 'store.dart';
 import 'text.dart';
 
-const backupChannel = MethodChannel('vn.sothuchi.app/backup');
+const backupChannel = MethodChannel('com.daixlabs.sothuchi/backup');
 
 String encodeBackup(AppStore s) => jsonEncode({
       'app': 'so-thu-chi',
