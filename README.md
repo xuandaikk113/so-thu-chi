@@ -38,5 +38,5 @@ trong Cài đặt, mỗi lần mở app nếu đã đến hạn. Bản sau thay 
 
 ## Nguồn icon
 
-- Icon ứng dụng: [HAJICON](https://www.flaticon.com/authors/hajicon) từ [Flaticon](https://www.flaticon.com/). Bắt buộc ghi nguồn, kể cả trong mô tả trên Google Play.
+- Icon ứng dụng: tự vẽ cho app này.
 - Icon danh mục: [Phosphor](https://phosphoricons.com), giấy phép MIT.

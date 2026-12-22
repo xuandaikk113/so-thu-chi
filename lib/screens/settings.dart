@@ -151,15 +151,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     style: TextStyle(color: muted),
                   ),
                 ),
-                const Divider(),
-                // Flaticon bắt buộc ghi nguồn khi dùng icon miễn phí.
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 8, 16, 24),
-                  child: SelectableText(
-                    'Icon ứng dụng: HAJICON, từ Flaticon\nwww.flaticon.com/authors/hajicon',
-                    style: TextStyle(color: muted, fontSize: 13),
-                  ),
-                ),
               ],
             );
           },
