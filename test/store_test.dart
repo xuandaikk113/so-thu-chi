@@ -88,4 +88,12 @@ void main() {
     await reopen();
     expect((s.records.length, s.categories.length), (1, 28));
   });
+  test('hoàn tác không đè lên khoản vừa thêm sau khi xóa', () async {
+    await s.saveRecord(r(note: 'cũ'));
+    final old = s.records.single;
+    await s.deleteRecord(old.id);
+    await s.saveRecord(r(note: 'mới'));
+    await s.saveRecord(old);
+    expect(s.records.map((e) => e.note).toSet(), {'cũ', 'mới'});
+  });
 }

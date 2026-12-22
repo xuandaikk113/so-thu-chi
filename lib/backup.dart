@@ -59,27 +59,42 @@ bool backupEnabled(AppStore s) => (s.setting('backup_enabled') ?? '1') == '1';
 int backupDays(AppStore s) => int.tryParse(s.setting('backup_days') ?? '') ?? 7;
 DateTime? lastBackup(AppStore s) => DateTime.tryParse(s.setting('backup_last') ?? '');
 
-Future<void> backupNow(AppStore s) async {
-  await backupChannel.invokeMethod('write', encodeBackup(s));
-  await s.setSetting('backup_last', DateTime.now().toIso8601String());
+Future<void>? _queue; // null khi rảnh
+
+/// Sao lưu và khôi phục chạy lần lượt, để không lần nào xóa file mà lần khác đang dùng.
+Future<T> exclusive<T>(Future<T> Function() work) {
+  final result = _queue == null ? work() : _queue!.then((_) => work());
+  late final Future<void> mine;
+  void done() {
+    if (identical(_queue, mine)) _queue = null;
+  }
+
+  mine = result.then((_) => done(), onError: (_) => done());
+  _queue = mine;
+  return result;
+}
+
+Future<void> backupNow(AppStore s) => exclusive(() => _write(s));
+
+/// Chỉ thay file mà chính cơ sở dữ liệu này đã ghi. Sổ mới tạo lại không biết file cũ nên không xóa nó.
+Future<void> _write(AppStore s) async {
+  final uri = await backupChannel
+      .invokeMethod<String>('write', {'json': encodeBackup(s), 'old': s.setting('backup_uri')});
+  if (uri != null) await s.setSetting('backup_uri', uri);
+  await s.setSetting('backup_last', clock().toIso8601String());
   await s.setSetting('backup_error', '');
 }
 
-bool _running = false;
-
 /// Gọi khi mở app hoặc quay lại app. Sổ trống thì bỏ qua để không ghi đè bản tốt.
-Future<void> autoBackup(AppStore s) async {
-  final due = backupDue(enabled: backupEnabled(s), days: backupDays(s), last: lastBackup(s), now: DateTime.now());
-  if (_running || s.records.isEmpty || !due) return;
-  _running = true;
-  try {
-    await backupNow(s);
-  } catch (e) {
-    await s.setSetting('backup_error', e is PlatformException ? e.message ?? e.code : '$e');
-  } finally {
-    _running = false;
-  }
-}
+Future<void> autoBackup(AppStore s) => exclusive(() async {
+      final due = backupDue(enabled: backupEnabled(s), days: backupDays(s), last: lastBackup(s), now: clock());
+      if (s.records.isEmpty || !due) return;
+      try {
+        await _write(s);
+      } catch (e) {
+        await s.setSetting('backup_error', e is PlatformException ? e.message ?? e.code : '$e');
+      }
+    });
 
 /// Nội dung file người dùng chọn; null khi hủy.
 Future<String?> pickBackup() => backupChannel.invokeMethod<String>('pick');

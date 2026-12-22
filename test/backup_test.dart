@@ -92,8 +92,29 @@ void main() {
     await Future.wait([autoBackup(s), autoBackup(s)]);
     await autoBackup(s);
     expect(calls.length, 2);
-    expect(decodeBackup(calls.last.arguments as String).records.length, 1);
+    expect(decodeBackup((calls.last.arguments as Map)['json'] as String).records.length, 1);
     expect(s.setting('backup_error'), '');
     expect(s.setting('backup_last'), isNotNull);
+  });
+  test('chỉ thay đúng file mà sổ này đã ghi', () async {
+    await add('a');
+    var n = 0;
+    reply = (_) => 'uri${++n}';
+    await backupNow(s);
+    await backupNow(s);
+    expect(calls.map((c) => (c.arguments as Map)['old']), [null, 'uri1']);
+  });
+
+  test('hai lần sao lưu không chạy chồng nhau', () async {
+    await add('a');
+    var active = 0, peak = 0;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(backupChannel, (c) async {
+      peak = ++active > peak ? active : peak;
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      active--;
+      return 'u';
+    });
+    await Future.wait([autoBackup(s), backupNow(s), backupNow(s)]);
+    expect(peak, 1);
   });
 }

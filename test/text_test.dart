@@ -12,4 +12,9 @@ void main() {
     expect(money(-5000), '-5.000');
     expect(isoDate(DateTime(2026, 2, 3, 23, 59)), '2026-02-03');
   });
+  test('từ khóa chỉ có ký hiệu không khớp mọi thứ', () {
+    expect(matchesWords('Phở', '🎉'), isFalse);
+    expect(matchesWords('Sinh nhật 🎉', '🎉'), isTrue);
+    expect(matchesWords('Phở', '  '), isTrue);
+  });
 }

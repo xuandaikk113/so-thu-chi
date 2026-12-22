@@ -111,8 +111,8 @@ class _CategoryEditScreenState extends State<CategoryEditScreen> {
     if (await guard(ScaffoldMessenger.of(context), work)) navigator.maybePop();
   }
 
-  void _save() {
-    final c = _draft;
+  void _save({bool? hidden}) {
+    final c = _draft.copyWith(hidden: hidden);
     final taken = widget.store
         .categoriesOf(widget.kind, includeHidden: true)
         .any((o) => o.id != c.id && o.name.toLowerCase() == c.name.toLowerCase());
@@ -190,7 +190,7 @@ class _CategoryEditScreenState extends State<CategoryEditScreen> {
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () => _write(() => widget.store.saveCategory(old.copyWith(hidden: !old.hidden))),
+                    onPressed: () => _save(hidden: !old.hidden),
                     child: Text(old.hidden ? 'Hiện lại' : 'Ẩn'),
                   ),
                 ),

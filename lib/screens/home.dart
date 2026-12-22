@@ -16,7 +16,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  Period _month = periodOf(PeriodType.month, DateTime.now());
+  Period _month = periodOf(PeriodType.month, clock());
 
   Future<void> _pickMonth() async {
     final m = await showModalBottomSheet<DateTime>(context: context, builder: (_) => _MonthPicker(_month.start));

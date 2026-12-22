@@ -26,7 +26,9 @@ class _EditScreenState extends State<EditScreen> {
   late String _expr = widget.record?.amount.toString() ?? '';
   late int? _categoryId = widget.record?.categoryId;
   late Kind _kind = widget.store.categories[_categoryId]?.kind ?? Kind.expense;
-  late DateTime _date = widget.record == null ? DateTime.now() : DateTime.parse(widget.record!.date);
+  // Chưa chọn ngày thì luôn là hôm nay, kể cả khi màn hình mở qua nửa đêm.
+  late DateTime? _picked = widget.record == null ? null : DateTime.parse(widget.record!.date);
+  DateTime get _date => _picked ?? clock();
   bool _saving = false;
 
   AppStore get _store => widget.store;
@@ -34,7 +36,6 @@ class _EditScreenState extends State<EditScreen> {
   @override
   void initState() {
     super.initState();
-    _focus.addListener(() => setState(() {}));
     _note.addListener(() => setState(() {}));
   }
 
@@ -103,16 +104,18 @@ class _EditScreenState extends State<EditScreen> {
   Future<void> _pickDate() async {
     final d = await showDatePicker(
         context: context, initialDate: _date, firstDate: DateTime(2000), lastDate: DateTime(2100, 12, 31));
-    if (d != null && mounted) setState(() => _date = d);
+    if (d != null && mounted) setState(() => _picked = d);
   }
 
   @override
   Widget build(BuildContext context) {
-    final current = _store.categories[_categoryId];
+    final original = _store.categories[widget.record?.categoryId];
     final shown = _store.categoriesOf(_kind);
-    if (current != null && current.hidden && current.kind == _kind) shown.insert(0, current);
+    if (original != null && original.hidden && original.kind == _kind) shown.insert(0, original);
+    // Dựa vào bàn phím thật thay vì focus: nút Back đóng bàn phím mà vẫn giữ focus.
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
     final suggestions = suggest(_store.records, _store.categories,
-        kind: _kind, text: _note.text, categoryId: _categoryId, now: DateTime.now());
+        kind: _kind, text: _note.text, categoryId: _categoryId, now: clock());
     // Ghi chú đã trùng gợi ý duy nhất thì không cần gợi ý nữa.
     if (suggestions.length == 1 && suggestions.single.note == _note.text) suggestions.clear();
 
@@ -147,13 +150,17 @@ class _EditScreenState extends State<EditScreen> {
         child: Column(
           children: [
             Expanded(
-              child: GridView.builder(
-                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-                gridDelegate: categoryGrid,
-                itemCount: shown.length,
-                itemBuilder: (_, i) => CategoryCell(shown[i],
-                    selected: shown[i].id == _categoryId, onTap: () => setState(() => _categoryId = shown[i].id)),
-              ),
+              child: typing && suggestions.isNotEmpty
+                  // Gợi ý tốt nhất nằm sát ô ghi chú.
+                  ? ListView(reverse: true, children: [for (final s in suggestions) _suggestionRow(s)])
+                  : GridView.builder(
+                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                      gridDelegate: categoryGrid,
+                      itemCount: shown.length,
+                      itemBuilder: (_, i) => CategoryCell(shown[i],
+                          selected: shown[i].id == _categoryId,
+                          onTap: () => setState(() => _categoryId = shown[i].id)),
+                    ),
             ),
             Container(
               color: const Color(0xFFECEDF1),
@@ -182,9 +189,7 @@ class _EditScreenState extends State<EditScreen> {
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
                     ),
                   ),
-                  if (_focus.hasFocus)
-                    for (final s in suggestions) _suggestionRow(s)
-                  else ...[
+                  if (!typing) ...[
                     if (suggestions.isNotEmpty) _suggestionChips(suggestions),
                     const SizedBox(height: 6),
                     _keypad(),
@@ -251,7 +256,7 @@ class _EditScreenState extends State<EditScreen> {
 
   Widget _keypad() {
     final canSave = !_saving && _categoryId != null && evaluate(_expr) != null;
-    final today = isoDate(_date) == isoDate(DateTime.now());
+    final today = isoDate(_date) == isoDate(clock());
     Widget key(String k, {Widget? child, VoidCallback? onTap, Color color = Colors.white, String? label}) => Expanded(
           child: Padding(
             key: ValueKey('key$k'),
@@ -287,7 +292,7 @@ class _EditScreenState extends State<EditScreen> {
                   child: FittedBox(
                       child: Text(today
                           ? 'Hôm nay'
-                          : _date.year == DateTime.now().year
+                          : _date.year == clock().year
                               ? shortDate(_date)
                               : fullDate(_date))),
                 ),

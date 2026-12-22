@@ -97,4 +97,28 @@ void main() {
     await tap(t, find.text('Hoàn tác'));
     expect(find.text('Phở'), findsOneWidget);
   });
+  testWidgets('bàn phím chữ mở thì hiện gợi ý, đóng bằng nút Back thì phím số trở lại', (t) async {
+    for (var i = 0; i < 6; i++) {
+      await add(t, 'Cà phê $i', 'Cà phê', 35000, today);
+    }
+    await show(t, EditScreen(store: store));
+    t.view.physicalSize = const Size(1080, 1920);
+    await t.tap(find.byType(TextField));
+    await t.enterText(find.byType(TextField), 'ca');
+    t.view.viewInsets = const FakeViewPadding(bottom: 870);
+    await t.pumpAndSettle();
+    expect(key('✓'), findsNothing);
+    expect(find.textContaining('Cà phê 5').hitTestable(), findsOneWidget);
+    t.view.viewInsets = FakeViewPadding.zero;
+    await t.pumpAndSettle();
+    expect(key('✓').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('chọn nhầm danh mục khác vẫn chọn lại được danh mục đã ẩn', (t) async {
+    await add(t, 'x', 'Đi chợ', 1000, today);
+    await t.runAsync(() => store.saveCategory(cat('Đi chợ').copyWith(hidden: true)));
+    await show(t, EditScreen(store: store, record: store.records.single));
+    await tap(t, find.text('Ăn uống'));
+    expect(find.text('Đi chợ'), findsOneWidget);
+  });
 }

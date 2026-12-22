@@ -41,6 +41,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _backup() async {
+    if (_store.records.isEmpty) return _say('Chưa có khoản nào để sao lưu');
     await backupNow(_store);
     if (mounted) _say('Đã sao lưu vào Download/SoThuChi');
   }
@@ -141,7 +142,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   enabled: !_busy,
                   leading: const Icon(PhosphorIconsRegular.folderOpen),
                   title: const Text('Khôi phục từ file'),
-                  onTap: () => _run(_restore),
+                  onTap: () => _run(() => exclusive(_restore)),
                 ),
                 const Padding(
                   padding: EdgeInsets.fromLTRB(16, 8, 16, 24),

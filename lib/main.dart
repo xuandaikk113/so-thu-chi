@@ -9,6 +9,7 @@ import 'screens/search.dart';
 import 'screens/settings.dart';
 import 'screens/stats.dart';
 import 'store.dart';
+import 'text.dart';
 import 'widgets.dart';
 
 void main() async {
@@ -30,12 +31,13 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int _tab = 0;
+  String _today = isoDate(clock());
   late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onResume: _backup);
+    _lifecycle = AppLifecycleListener(onResume: _resume);
     WidgetsBinding.instance.addPostFrameCallback((_) => _backup());
   }
 
@@ -43,6 +45,12 @@ class _AppShellState extends State<AppShell> {
   void dispose() {
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  void _resume() {
+    // Sang ngày mới thì Trang chủ và Thống kê dựng lại ở kỳ hiện tại.
+    if (_today != isoDate(clock())) setState(() => _today = isoDate(clock()));
+    _backup();
   }
 
   Future<void> _backup() async {
@@ -82,12 +90,13 @@ class _AppShellState extends State<AppShell> {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       body: IndexedStack(index: _tab, children: [
-        HomeScreen(store: store),
-        StatsScreen(store: store),
+        HomeScreen(key: ValueKey('home$_today'), store: store),
+        StatsScreen(key: ValueKey('stats$_today'), store: store),
         SearchScreen(store: store),
         SettingsScreen(store: store),
       ]),
-      bottomNavigationBar: Material(
+      // Nhường chỗ cho kết quả tìm kiếm khi bàn phím mở.
+      bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0 ? null : Material(
         color: Colors.white,
         elevation: 8,
         child: SafeArea(

@@ -23,9 +23,10 @@ class AppStore extends ChangeNotifier {
           CREATE TABLE categories (
             id INTEGER PRIMARY KEY, type TEXT NOT NULL, name TEXT NOT NULL, icon TEXT NOT NULL,
             color INTEGER NOT NULL, sort_order INTEGER NOT NULL, hidden INTEGER NOT NULL)''');
+        // AUTOINCREMENT: id đã xóa không được dùng lại, để Hoàn tác không đè khoản khác.
         await db.execute('''
           CREATE TABLE records (
-            id INTEGER PRIMARY KEY, category_id INTEGER NOT NULL REFERENCES categories(id),
+            id INTEGER PRIMARY KEY AUTOINCREMENT, category_id INTEGER NOT NULL REFERENCES categories(id),
             amount INTEGER NOT NULL CHECK (amount > 0), note TEXT NOT NULL, date TEXT NOT NULL,
             created_at INTEGER NOT NULL)''');
         await db.execute('CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)');

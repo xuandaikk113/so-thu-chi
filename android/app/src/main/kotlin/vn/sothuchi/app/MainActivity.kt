@@ -1,7 +1,6 @@
 package vn.sothuchi.app
 
 import android.app.Activity
-import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Intent
 import android.net.Uri
@@ -9,6 +8,7 @@ import android.provider.MediaStore
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.ByteArrayOutputStream
 import java.io.FileOutputStream
 import java.io.IOException
 import kotlin.concurrent.thread
@@ -21,7 +21,7 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "vn.sothuchi.app/backup")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
-                    "write" -> inBackground(result) { write(call.arguments as String); null }
+                    "write" -> inBackground(result) { write(call.argument("json")!!, call.argument("old")) }
                     "pick" -> pick(result)
                     else -> result.notImplemented()
                 }
@@ -40,7 +40,7 @@ class MainActivity : FlutterActivity() {
     }
 
     /** Luôn còn ít nhất một bản đầy đủ: công bố bản mới, rồi mới xóa bản cũ và đổi tên. */
-    private fun write(json: String) {
+    private fun write(json: String, old: String?): String {
         val files = MediaStore.Downloads.EXTERNAL_CONTENT_URI
         val fresh = contentResolver.insert(files, ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, "so-thu-chi-backup-moi.json")
@@ -60,7 +60,11 @@ class MainActivity : FlutterActivity() {
             contentResolver.delete(fresh, null, null)
             throw e
         }
-        deleteOlder(files, ContentUris.parseId(fresh))
+        try {
+            if (old != null) contentResolver.delete(Uri.parse(old), null, null)
+        } catch (_: Exception) {
+            // File cũ đã bị xóa hoặc không còn thuộc app: thừa một file, không mất gì.
+        }
         try {
             contentResolver.update(fresh, ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, "so-thu-chi-backup.json")
@@ -68,17 +72,7 @@ class MainActivity : FlutterActivity() {
         } catch (_: Exception) {
             // Tên đã bị file của bản cài trước chiếm: nội dung vẫn đủ, giữ tên tạm.
         }
-    }
-
-    /** Không có quyền đọc bộ nhớ nên truy vấn chỉ thấy file do chính bản cài này tạo. */
-    private fun deleteOlder(files: Uri, keep: Long) {
-        val old = mutableListOf<Long>()
-        contentResolver.query(
-            files, arrayOf(MediaStore.MediaColumns._ID),
-            "${MediaStore.MediaColumns.RELATIVE_PATH} = ? AND ${MediaStore.MediaColumns.OWNER_PACKAGE_NAME} = ?",
-            arrayOf(FOLDER, packageName), null
-        )?.use { while (it.moveToNext()) old += it.getLong(0) }
-        old.filter { it != keep }.forEach { contentResolver.delete(ContentUris.withAppendedId(files, it), null, null) }
+        return fresh.toString()
     }
 
     private fun pick(result: MethodChannel.Result) {
@@ -106,10 +100,18 @@ class MainActivity : FlutterActivity() {
         val uri = data?.data
         if (resultCode != Activity.RESULT_OK || uri == null) return result.success(null)
         inBackground(result) {
-            val size = contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: -1
-            if (size > MAX_BYTES) throw IOException("File quá lớn")
-            contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
-                ?: throw IOException("Không đọc được file")
+            val input = contentResolver.openInputStream(uri) ?: throw IOException("Không đọc được file")
+            val out = ByteArrayOutputStream()
+            input.use {
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val n = it.read(buffer)
+                    if (n < 0) break
+                    out.write(buffer, 0, n)
+                    if (out.size() > MAX_BYTES) throw IOException("File quá lớn")
+                }
+            }
+            out.toString("UTF-8")
         }
     }
 

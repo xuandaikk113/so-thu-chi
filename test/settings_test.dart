@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,6 +50,7 @@ void main() {
   });
 
   testWidgets('sao lưu ngay lỗi thì báo', (t) async {
+    await add(t, 'x', 'Ăn uống', 1000, '2026-12-01');
     await show(t, SettingsScreen(store: store));
     picked(() => throw PlatformException(code: 'io', message: 'đầy bộ nhớ'));
     await tap(t, find.text('Sao lưu ngay'));
@@ -78,5 +81,44 @@ void main() {
     await tap(t, find.text('Xóa'));
     await tap(t, find.text('Xóa').last);
     expect(store.categories.length, 27);
+  });
+  testWidgets('ẩn danh mục giữ luôn phần vừa sửa', (t) async {
+    await show(t, CategoryEditScreen(store: store, kind: Kind.expense, category: cat('Đi chợ')));
+    await t.enterText(find.byType(TextField), 'Siêu thị');
+    await tap(t, find.text('Ẩn'));
+    expect(cat('Siêu thị').hidden, isTrue);
+  });
+
+  testWidgets('đang khôi phục thì tự động sao lưu phải chờ', (t) async {
+    await add(t, 'x', 'Ăn uống', 1000, '2026-12-01');
+    final good = encodeBackup(store);
+    final calls = <String>[];
+    final chosen = Completer<String?>();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(backupChannel, (c) async {
+      calls.add(c.method);
+      if (c.method == 'pick') return await chosen.future;
+      return 'u';
+    });
+    await show(t, SettingsScreen(store: store));
+    await tap(t, find.text('Khôi phục từ file'));
+    unawaited(autoBackup(store));
+    await settle(t);
+    expect(calls, ['pick']);
+    chosen.complete(good);
+    await settle(t);
+    expect(calls, ['pick']);
+    await tap(t, find.text('Hủy'));
+    expect(calls, ['pick', 'write']);
+  });
+
+  testWidgets('sổ trống thì không sao lưu tay', (t) async {
+    var called = false;
+    picked(() {
+      called = true;
+      return null;
+    });
+    await show(t, SettingsScreen(store: store));
+    await tap(t, find.text('Sao lưu ngay'));
+    expect(called, isFalse);
   });
 }

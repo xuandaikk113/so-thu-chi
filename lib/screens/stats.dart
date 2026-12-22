@@ -35,7 +35,7 @@ class StatsScreen extends StatefulWidget {
 
 class _StatsScreenState extends State<StatsScreen> {
   Kind _kind = Kind.expense;
-  Period _period = periodOf(PeriodType.month, DateTime.now());
+  Period _period = periodOf(PeriodType.month, clock());
 
   List<Record> _in(Period p) => widget.store.records
       .where((r) => p.contains(r.date) && widget.store.categories[r.categoryId]!.kind == _kind)
@@ -80,7 +80,7 @@ class _StatsScreenState extends State<StatsScreen> {
                       if (t == PeriodType.custom) {
                         _pickRange();
                       } else {
-                        setState(() => _period = periodOf(t, DateTime.now()));
+                        setState(() => _period = periodOf(t, clock()));
                       }
                     },
                   ),
@@ -126,7 +126,7 @@ class _StatsScreenState extends State<StatsScreen> {
         Row(children: [
           Stat(_kind == Kind.expense ? 'Tổng chi' : 'Tổng thu', money(total)),
           const SizedBox(width: 12),
-          Stat('Trung bình/ngày', money(averagePerDay(total, _period, DateTime.now()))),
+          Stat('Trung bình/ngày', money(averagePerDay(total, _period, clock()))),
           const SizedBox(width: 12),
           Stat('So với kỳ trước', change == null ? '—' : '${change > 0 ? '+' : ''}$change%'),
         ]),
