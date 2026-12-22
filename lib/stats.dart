@@ -49,6 +49,12 @@ List<({int categoryId, int total, double share})> byCategory(List<Record> record
     ..sort((a, b) => b.total.compareTo(a.total));
 }
 
+/// Kỳ đang diễn ra chỉ chia cho số ngày đã qua.
+int averagePerDay(int total, Period p, DateTime now) {
+  final days = p.contains(isoDate(now)) ? Period(p.type, p.start, now).days : p.days;
+  return (total / days).round();
+}
+
 bool monthlyBuckets(Period p) => p.type == PeriodType.year || (p.type == PeriodType.custom && p.days > 31);
 
 List<({DateTime start, int total})> buckets(List<Record> records, Period p) {

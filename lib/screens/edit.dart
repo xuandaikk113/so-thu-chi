@@ -1,0 +1,310 @@
+import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
+
+import '../calc.dart';
+import '../models.dart';
+import '../query.dart';
+import '../store.dart';
+import '../text.dart';
+import '../widgets.dart';
+
+final _operator = RegExp('[+−×÷]');
+
+class EditScreen extends StatefulWidget {
+  const EditScreen({super.key, required this.store, this.record});
+
+  final AppStore store;
+  final Record? record;
+
+  @override
+  State<EditScreen> createState() => _EditScreenState();
+}
+
+class _EditScreenState extends State<EditScreen> {
+  late final _note = TextEditingController(text: widget.record?.note);
+  final _focus = FocusNode();
+  late String _expr = widget.record?.amount.toString() ?? '';
+  late int? _categoryId = widget.record?.categoryId;
+  late Kind _kind = widget.store.categories[_categoryId]?.kind ?? Kind.expense;
+  late DateTime _date = widget.record == null ? DateTime.now() : DateTime.parse(widget.record!.date);
+  bool _saving = false;
+
+  AppStore get _store => widget.store;
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() => setState(() {}));
+    _note.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _note.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _press(String k) => setState(() {
+        if (k == '⌫') {
+          if (_expr.isNotEmpty) _expr = _expr.substring(0, _expr.length - 1);
+          return;
+        }
+        final last = _expr.split(_operator).last;
+        if (_operator.hasMatch(k)) {
+          if (_expr.isEmpty) return;
+          _expr = last.isEmpty ? _expr.substring(0, _expr.length - 1) + k : _expr + k;
+        } else if (last == '0' || (last.isEmpty && k == '000')) {
+          if (last == '0' && k != '0' && k != '000') _expr = _expr.substring(0, _expr.length - 1) + k;
+        } else if (last.length + k.length <= 12) {
+          _expr += k;
+        }
+      });
+
+  void _apply(Suggestion s) {
+    setState(() {
+      _categoryId = s.categoryId;
+      if (_expr.isEmpty) _expr = '${s.amount}';
+    });
+    _note.text = s.note;
+    _focus.unfocus();
+  }
+
+  Future<void> _save() async {
+    setState(() => _saving = true);
+    final old = widget.record;
+    final navigator = Navigator.of(context);
+    final ok = await guard(
+      ScaffoldMessenger.of(context),
+      () => _store.saveRecord(Record(
+        id: old?.id ?? 0,
+        categoryId: _categoryId!,
+        amount: evaluate(_expr)!,
+        note: _note.text.trim(),
+        date: isoDate(_date),
+        createdAt: old?.createdAt ?? DateTime.now().millisecondsSinceEpoch,
+      )),
+    );
+    if (!mounted) return;
+    if (ok) {
+      navigator.maybePop();
+    }
+    setState(() => _saving = false);
+  }
+
+  Future<void> _delete() async {
+    final yes = await confirm(context,
+        title: 'Xóa khoản này?', body: 'Khoản này sẽ bị xóa khỏi sổ.', action: 'Xóa');
+    if (!yes || !mounted) return;
+    final navigator = Navigator.of(context);
+    if (await guard(ScaffoldMessenger.of(context), () => _store.deleteRecord(widget.record!.id))) navigator.maybePop();
+  }
+
+  Future<void> _pickDate() async {
+    final d = await showDatePicker(
+        context: context, initialDate: _date, firstDate: DateTime(2000), lastDate: DateTime(2100, 12, 31));
+    if (d != null && mounted) setState(() => _date = d);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final current = _store.categories[_categoryId];
+    final shown = _store.categoriesOf(_kind);
+    if (current != null && current.hidden && current.kind == _kind) shown.insert(0, current);
+    final suggestions = suggest(_store.records, _store.categories,
+        kind: _kind, text: _note.text, categoryId: _categoryId, now: DateTime.now());
+    // Ghi chú đã trùng gợi ý duy nhất thì không cần gợi ý nữa.
+    if (suggestions.length == 1 && suggestions.single.note == _note.text) suggestions.clear();
+
+    return Scaffold(
+      appBar: AppBar(
+        leadingWidth: 72,
+        leading: TextButton(
+          onPressed: () => Navigator.maybePop(context),
+          child: const Text('Hủy', style: TextStyle(color: Colors.black, fontSize: 16)),
+        ),
+        title: Text(widget.record == null ? 'Thêm' : 'Sửa'),
+        actions: [
+          if (widget.record != null)
+            IconButton(tooltip: 'Xóa', onPressed: _delete, icon: const Icon(PhosphorIconsRegular.trash)),
+        ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(52),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: Segments(
+              items: kindLabels,
+              value: _kind,
+              onChanged: (k) => setState(() {
+                if (k != _kind) _categoryId = null;
+                _kind = k;
+              }),
+            ),
+          ),
+        ),
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: GridView.builder(
+                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                gridDelegate: categoryGrid,
+                itemCount: shown.length,
+                itemBuilder: (_, i) => CategoryCell(shown[i],
+                    selected: shown[i].id == _categoryId, onTap: () => setState(() => _categoryId = shown[i].id)),
+              ),
+            ),
+            Container(
+              color: const Color(0xFFECEDF1),
+              padding: const EdgeInsets.all(8),
+              child: Column(
+                children: [
+                  _amountRow(),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: _note,
+                    focusNode: _focus,
+                    maxLength: 200,
+                    textCapitalization: TextCapitalization.sentences,
+                    textInputAction: TextInputAction.done,
+                    decoration: InputDecoration(
+                      hintText: 'Ghi chú…',
+                      counterText: '',
+                      isDense: true,
+                      filled: true,
+                      fillColor: Colors.white,
+                      prefixIcon: const Icon(PhosphorIconsRegular.notePencil),
+                      suffixIcon: _note.text.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: 'Xóa ghi chú', onPressed: _note.clear, icon: const Icon(PhosphorIconsRegular.x)),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
+                    ),
+                  ),
+                  if (_focus.hasFocus)
+                    for (final s in suggestions) _suggestionRow(s)
+                  else ...[
+                    if (suggestions.isNotEmpty) _suggestionChips(suggestions),
+                    const SizedBox(height: 6),
+                    _keypad(),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _amountRow() {
+    final shown = _expr.replaceAllMapped(RegExp(r'\d+'), (m) => money(int.parse(m[0]!)));
+    final result = _operator.hasMatch(_expr) ? evaluate(_expr) : null;
+    return Row(
+      children: [
+        if (result != null) Text('= ${money(result)}', style: const TextStyle(color: muted, fontSize: 16)),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(shown.isEmpty ? '0' : shown,
+                  key: const ValueKey('amount'), style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w600)),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _suggestionRow(Suggestion s) {
+    final c = _store.categories[s.categoryId]!;
+    return ListTile(
+      dense: true,
+      visualDensity: VisualDensity.compact,
+      leading: CategoryIcon(c, size: 32),
+      title: Text(s.note, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15)),
+      subtitle: Text(c.name),
+      trailing: Text(money(s.amount), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+      onTap: () => _apply(s),
+    );
+  }
+
+  Widget _suggestionChips(List<Suggestion> list) => Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: SizedBox(
+          height: 40,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: list.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 6),
+            itemBuilder: (_, i) => ActionChip(
+              avatar: CategoryIcon(_store.categories[list[i].categoryId]!, size: 24),
+              label: Text('${list[i].note} · ${money(list[i].amount)}'),
+              onPressed: () => _apply(list[i]),
+            ),
+          ),
+        ),
+      );
+
+  Widget _keypad() {
+    final canSave = !_saving && _categoryId != null && evaluate(_expr) != null;
+    final today = isoDate(_date) == isoDate(DateTime.now());
+    Widget key(String k, {Widget? child, VoidCallback? onTap, Color color = Colors.white, String? label}) => Expanded(
+          child: Padding(
+            key: ValueKey('key$k'),
+            padding: const EdgeInsets.all(3),
+            child: Semantics(
+              button: true,
+              label: label,
+              child: Material(
+                color: color,
+                borderRadius: BorderRadius.circular(8),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: onTap,
+                  child: Center(child: child ?? Text(k, style: const TextStyle(fontSize: 22))),
+                ),
+              ),
+            ),
+          ),
+        );
+    Widget num(String k) => key(k, onTap: () => _press(k));
+    Widget pair(String a, String b) => Expanded(child: Row(children: [num(a), num(b)]));
+    Widget row(List<Widget> keys) => SizedBox(height: 54, child: Row(children: keys));
+    return Column(
+      children: [
+        row([
+          num('7'), num('8'), num('9'), //
+          key('date',
+              onTap: _pickDate,
+              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                const Icon(PhosphorIconsRegular.calendarBlank, size: 18),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: FittedBox(
+                      child: Text(today
+                          ? 'Hôm nay'
+                          : _date.year == DateTime.now().year
+                              ? shortDate(_date)
+                              : fullDate(_date))),
+                ),
+              ])),
+        ]),
+        row([num('4'), num('5'), num('6'), pair('+', '−')]),
+        row([num('1'), num('2'), num('3'), pair('×', '÷')]),
+        row([
+          num('000'), num('0'), //
+          key('⌫', onTap: () => _press('⌫'), label: 'Xóa một số', child: const Icon(PhosphorIconsRegular.backspace)),
+          key('✓',
+              label: 'Lưu',
+              onTap: canSave ? _save : null,
+              color: canSave ? brand : const Color(0xFFC4C6CC),
+              child: const Icon(PhosphorIconsBold.check)),
+        ]),
+      ],
+    );
+  }
+}

@@ -58,22 +58,23 @@ const Map<String, Map<String, IconData>> iconGroups = {
 final _all = {for (final g in iconGroups.values) ...g};
 IconData iconFor(String name) => _all[name] ?? _P.dotsThree;
 
+/// 8 màu đầu là bộ đã kiểm tra cho người mù màu; giữ nguyên thứ tự.
 const palette = [
-  0xFFFF7043, 0xFF8D6E63, 0xFF66BB6A, 0xFFEC407A, 0xFF42A5F5, 0xFFEF5350, 0xFFFFA726, 0xFF26C6DA, //
-  0xFF5C6BC0, 0xFF26A69A, 0xFFAB47BC, 0xFF7E57C2, 0xFFD4AC0D, 0xFF9CCC65, 0xFF29B6F6, 0xFF78909C,
+  0xFFF47230, 0xFF257DE0, 0xFF00B894, 0xFFF2A600, 0xFFEE7FAC, 0xFF008A17, 0xFF6A4CE2, 0xFFEC4647, //
+  0xFF8D6E63, 0xFF0097A7, 0xFFAB47BC, 0xFF5C6BC0, 0xFF7CB342, 0xFFC2185B, 0xFF29B6F6, 0xFF78909C,
 ];
 
 const _expense = [
-  ('Ăn uống', 'forkKnife', 0), ('Cà phê', 'coffee', 1), ('Đi chợ', 'basket', 2), ('Mua sắm', 'shoppingCart', 3), //
-  ('Đi lại', 'bus', 4), ('Xăng xe', 'gasPump', 5), ('Nhà cửa', 'house', 6), ('Điện nước', 'lightning', 7),
-  ('Điện thoại & mạng', 'deviceMobile', 8), ('Sức khỏe', 'heartbeat', 9), ('Làm đẹp', 'scissors', 10),
-  ('Quần áo', 'tShirt', 11), ('Học tập', 'graduationCap', 12), ('Giải trí', 'gameController', 13),
-  ('Thể thao', 'personSimpleRun', 14), ('Du lịch', 'airplane', 0), ('Con cái', 'baby', 6), ('Thú cưng', 'dog', 1),
-  ('Quà tặng', 'gift', 3), ('Giao lưu', 'users', 4), ('Sửa chữa', 'wrench', 8), ('Khác', 'dotsThree', 15),
+  ('Ăn uống', 'forkKnife', 0), ('Cà phê', 'coffee', 8), ('Đi chợ', 'basket', 5), ('Mua sắm', 'shoppingCart', 4), //
+  ('Đi lại', 'bus', 1), ('Xăng xe', 'gasPump', 7), ('Nhà cửa', 'house', 6), ('Điện nước', 'lightning', 3),
+  ('Điện thoại & mạng', 'deviceMobile', 9), ('Sức khỏe', 'heartbeat', 2), ('Làm đẹp', 'scissors', 13),
+  ('Quần áo', 'tShirt', 10), ('Học tập', 'graduationCap', 11), ('Giải trí', 'gameController', 14),
+  ('Thể thao', 'personSimpleRun', 12), ('Du lịch', 'airplane', 1), ('Con cái', 'baby', 3), ('Thú cưng', 'dog', 8),
+  ('Quà tặng', 'gift', 7), ('Giao lưu', 'users', 6), ('Sửa chữa', 'wrench', 9), ('Khác', 'dotsThree', 15),
 ];
 const _income = [
-  ('Lương', 'money', 2), ('Thưởng', 'trophy', 6), ('Làm thêm', 'briefcase', 4), //
-  ('Đầu tư', 'chartLineUp', 9), ('Quà tặng', 'gift', 3), ('Khác', 'dotsThree', 15),
+  ('Lương', 'money', 5), ('Thưởng', 'trophy', 3), ('Làm thêm', 'briefcase', 1), //
+  ('Đầu tư', 'chartLineUp', 2), ('Quà tặng', 'gift', 7), ('Khác', 'dotsThree', 15),
 ];
 
 List<Category> defaultCategories() => [

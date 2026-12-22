@@ -19,6 +19,11 @@ void main() {
     expect([c.contains('2026-12-10'), c.contains('2026-12-11'), c.contains('2026-12-20'), c.contains('2026-12-21')],
         [false, true, true, false]);
   });
+  test('trung bình mỗi ngày của kỳ đang diễn ra tính theo ngày đã qua', () {
+    final p = periodOf(PeriodType.month, DateTime(2026, 12, 5));
+    expect(averagePerDay(1000, p, DateTime(2026, 12, 10, 9)), 100);
+    expect(averagePerDay(3100, p, DateTime(2027, 1, 2)), 100);
+  });
   test('gộp danh mục', () {
     final r = byCategory([rec('', 1, 100, '2026-12-01'), rec('', 2, 300, '2026-12-01'), rec('', 1, 50, '2026-12-02')]);
     expect(r.map((e) => (e.categoryId, e.total)), [(2, 300), (1, 150)]);

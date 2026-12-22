@@ -1,0 +1,100 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:so_thu_chi/models.dart';
+import 'package:so_thu_chi/screens/edit.dart';
+import 'package:so_thu_chi/screens/home.dart';
+import 'package:so_thu_chi/text.dart';
+
+import 'ui.dart';
+
+void main() {
+  useStore();
+  final today = isoDate(DateTime.now());
+  Finder key(String k) => find.byKey(ValueKey('key$k'));
+  bool canSave(WidgetTester t) => t.widget<InkWell>(find.descendant(of: key('✓'), matching: find.byType(InkWell))).onTap != null;
+
+  testWidgets('cần danh mục và số tiền mới lưu được', (t) async {
+    await show(t, EditScreen(store: store));
+    expect(canSave(t), isFalse);
+    for (final k in ['3', '5', '000']) {
+      await tap(t, key(k));
+    }
+    expect(find.text('35.000'), findsOneWidget);
+    expect(canSave(t), isFalse);
+    await tap(t, find.text('Ăn uống'));
+    expect(canSave(t), isTrue);
+    await tap(t, key('+'));
+    expect(canSave(t), isFalse);
+    await tap(t, key('5'));
+    await tap(t, key('✓'));
+    final r = store.records.single;
+    expect((r.amount, r.categoryId, r.date), (35005, cat('Ăn uống').id, today));
+  });
+
+  testWidgets('chạm gợi ý điền đủ, không ghi đè tiền đã nhập', (t) async {
+    await add(t, 'Cà phê sáng', 'Cà phê', 35000, today);
+    await show(t, EditScreen(store: store));
+    await t.enterText(find.byType(TextField), 'ca');
+    await settle(t);
+    await tap(t, find.textContaining('Cà phê sáng'));
+    expect(t.widget<TextField>(find.byType(TextField)).controller!.text, 'Cà phê sáng');
+    await tap(t, key('✓'));
+    expect(store.records.length, 2);
+    expect(store.records.every((r) => r.amount == 35000 && r.categoryId == cat('Cà phê').id), isTrue);
+
+    await show(t, EditScreen(key: UniqueKey(), store: store));
+    await tap(t, key('9'));
+    await t.enterText(find.byType(TextField), 'ca');
+    await settle(t);
+    await tap(t, find.textContaining('Cà phê sáng'));
+    await tap(t, key('✓'));
+    expect(store.records.map((r) => r.amount).toList()..sort(), [9, 35000, 35000]);
+  });
+
+  testWidgets('sửa khoản có danh mục đã ẩn vẫn giữ danh mục', (t) async {
+    await add(t, 'x', 'Đi chợ', 1000, today);
+    await t.runAsync(() => store.saveCategory(cat('Đi chợ').copyWith(hidden: true)));
+    await show(t, EditScreen(store: store, record: store.records.single));
+    expect(find.text('Đi chợ'), findsOneWidget);
+    await tap(t, key('2'));
+    await tap(t, key('✓'));
+    expect((store.records.single.amount, store.records.single.categoryId), (10002, cat('Đi chợ').id));
+  });
+
+  testWidgets('đổi sang Thu thì phải chọn lại danh mục', (t) async {
+    await add(t, 'x', 'Đi chợ', 1000, today);
+    await show(t, EditScreen(store: store, record: store.records.single));
+    await tap(t, find.text('Thu'));
+    expect(canSave(t), isFalse);
+    await tap(t, find.text('Lương'));
+    await tap(t, key('✓'));
+    expect(store.categories[store.records.single.categoryId]!.kind, Kind.income);
+  });
+
+  testWidgets('xóa phải hỏi lại', (t) async {
+    await add(t, 'x', 'Đi chợ', 1000, today);
+    await show(t, EditScreen(store: store, record: store.records.single));
+    await tap(t, find.byTooltip('Xóa'));
+    await tap(t, find.text('Hủy').last);
+    expect(store.records.length, 1);
+    await tap(t, find.byTooltip('Xóa'));
+    await tap(t, find.text('Xóa').last);
+    expect(store.records, isEmpty);
+  });
+
+  testWidgets('trang chủ: tổng tháng, vuốt xóa và hoàn tác', (t) async {
+    await add(t, 'Phở', 'Ăn uống', 45000, today);
+    await add(t, '', 'Lương', 9000000, today);
+    await add(t, 'Năm xưa', 'Ăn uống', 1, '2020-01-01');
+    await show(t, HomeScreen(store: store));
+    expect(find.text('8.955.000'), findsOneWidget);
+    expect(find.text('Năm xưa'), findsNothing);
+    expect(find.text('Lương'), findsOneWidget);
+    await t.drag(find.text('Phở'), const Offset(-500, 0));
+    await settle(t);
+    expect(find.text('Phở'), findsNothing);
+    expect(store.records.length, 2);
+    await tap(t, find.text('Hoàn tác'));
+    expect(find.text('Phở'), findsOneWidget);
+  });
+}
