@@ -18,6 +18,7 @@ void main() {
   testWidgets('chu kỳ sao lưu: chọn sẵn và tự nhập', (t) async {
     await show(t, SettingsScreen(store: store));
     expect(find.text('Mỗi 7 ngày'), findsOneWidget);
+    expect(find.textContaining('HAJICON'), findsOneWidget, reason: 'Flaticon bắt buộc ghi nguồn');
     await tap(t, find.text('Chu kỳ'));
     await tap(t, find.text('Mỗi 5 ngày'));
     expect(store.setting('backup_days'), '5');

@@ -36,4 +36,7 @@ App cài từ Google Play và app cài từ file APK có chữ ký khác nhau, m
 Dữ liệu nằm trong SQLite riêng của app. App tự sao lưu ra `Download/SoThuChi/so-thu-chi-backup.json` theo chu kỳ
 trong Cài đặt, mỗi lần mở app nếu đã đến hạn. Bản sau thay bản trước. Khôi phục bằng Cài đặt → Khôi phục từ file.
 
-Icon: [Phosphor](https://phosphoricons.com), giấy phép MIT.
+## Nguồn icon
+
+- Icon ứng dụng: [HAJICON](https://www.flaticon.com/authors/hajicon) từ [Flaticon](https://www.flaticon.com/). Bắt buộc ghi nguồn, kể cả trong mô tả trên Google Play.
+- Icon danh mục: [Phosphor](https://phosphoricons.com), giấy phép MIT.
