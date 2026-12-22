@@ -7,7 +7,7 @@ App Android ghi thu chi cá nhân, tiếng Việt, chạy hoàn toàn offline. C
 ```sh
 flutter pub get
 flutter run                    # chạy thử trên emulator hoặc điện thoại
-flutter build apk --release    # file ở build/app/outputs/flutter-apk/app-release.apk
+flutter build apk --release --split-per-abi   # điện thoại thật: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 flutter test
 ```
 

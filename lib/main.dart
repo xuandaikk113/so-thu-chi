@@ -135,7 +135,8 @@ Widget themedApp(Widget home) => MaterialApp(
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-            seedColor: brand, primary: Colors.black, onPrimary: brand, surface: Colors.white),
+            seedColor: brand, primary: Colors.black, onPrimary: brand, surface: Colors.white,
+            surfaceContainerLow: Colors.white, surfaceContainerHigh: Colors.white),
         scaffoldBackgroundColor: Colors.white,
         appBarTheme: const AppBarTheme(
           backgroundColor: brand,
