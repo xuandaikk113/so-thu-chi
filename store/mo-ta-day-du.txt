@@ -1,0 +1,30 @@
+Sổ Thu Chi giúp bạn ghi lại tiền vào, tiền ra mỗi ngày và xem tiền đi đâu. App hoàn toàn bằng tiếng Việt, chạy không cần mạng và không cần tạo tài khoản.
+
+GHI NHANH
+• Thêm khoản chi hoặc thu với bàn phím số có sẵn phép cộng, trừ, nhân, chia
+• Phím 000 để nhập tiền Việt nhanh hơn
+• Gõ vài chữ, app gợi ý từ các khoản đã ghi và điền luôn danh mục, số tiền
+• Chạm để sửa, vuốt để xóa, xóa nhầm có nút Hoàn tác
+
+TÌM LẠI DỄ DÀNG
+• Tìm theo nội dung hoặc danh mục
+• Không cần gõ dấu: "ca phe" vẫn ra "Cà phê"
+• Lọc theo thu, chi, danh mục và khoảng thời gian
+• Xem ngay số khoản và tổng tiền tìm được
+
+THỐNG KÊ VÀ BIỂU ĐỒ
+• Xem theo ngày, tuần, tháng, năm hoặc khoảng thời gian tự chọn
+• Biểu đồ cột theo thời gian, biểu đồ tròn theo danh mục
+• So sánh với kỳ trước và xem trung bình mỗi ngày
+
+DANH MỤC THEO Ý BẠN
+• 28 danh mục có sẵn, hợp với chi tiêu hằng ngày
+• Tự thêm, đổi tên, ẩn hoặc sắp xếp lại
+• Khoảng 100 icon và 16 màu để chọn
+
+DỮ LIỆU LÀ CỦA BẠN
+• Dữ liệu chỉ lưu trên điện thoại, app không có quyền truy cập Internet
+• Không quảng cáo, không theo dõi
+• Tự động sao lưu ra một file trên máy theo chu kỳ bạn chọn, khôi phục lại khi cần
+
+File sao lưu nằm trên chính điện thoại và không được mã hóa. Bạn nên thỉnh thoảng chép file sang nơi an toàn khác để phòng khi mất máy.
