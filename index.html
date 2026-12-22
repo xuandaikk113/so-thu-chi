@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Chính sách quyền riêng tư của ứng dụng Sổ Thu Chi, phát triển bởi DaiX Labs.">
+  <title>Chính sách quyền riêng tư | Sổ Thu Chi</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2218%2018%2072%2072%22%3E%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%2272%22%20height%3D%2272%22%20rx%3D%2215%22%20fill%3D%22%23FFF4D6%22%2F%3E%3Cpath%20d%3D%22M54%2024%20a10%2010%200%201%200%200.01%200Z%22%20fill%3D%22%23FFC93C%22%2F%3E%0A%3Cpath%20d%3D%22M54%2027.2%20a6.8%206.8%200%201%200%200.01%200Z%22%20fill%3D%22%23F4A71D%22%2F%3E%0A%3Cpath%20d%3D%22M51%2034%20a3.1%203.1%200%201%200%206.2%200%20a3.1%203.1%200%201%200%20-6.2%200Z%20M56.6%2029.4%20V37.2%20M54.2%2031%20H58.8%22%20fill%3D%22none%22%20stroke%3D%22%23FFF3C4%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M41%2072%20V80%20a2.5%202.5%200%200%200%202.5%202.5%20H47.500%20a2.5%202.5%200%200%200%202.500%20-2.500%20V74Z%20M61%2074%20V80%20a2.500%202.500%200%200%200%202.500%202.500%20H67.500%20a2.500%202.500%200%200%200%202.500%20-2.500%20V70Z%22%20fill%3D%22%23D9517A%22%2F%3E%0A%3Cpath%20d%3D%22M77%2056%20q6%200%205.500%20-5.500%22%20fill%3D%22none%22%20stroke%3D%22%23D9517A%22%20stroke-width%3D%222.600%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M55%2041%20C70%2041%2079%2048.500%2079%2059.500%20C79%2070.500%2069%2077.500%2055%2077.500%20C46%2077.500%2039%2074.500%2035%2069.500%20H30.500%20a3%203%200%200%201%20-3%20-3%20V58.500%20a3%203%200%200%201%203%20-3%20H33%20C36%2046.500%2044.500%2041%2055%2041Z%22%20fill%3D%22%23F2789F%22%2F%3E%0A%3Cpath%20d%3D%22M38%2050.500%20L36.500%2041.500%20a1.500%201.500%200%200%201%202.200%20-1.500%20L48.500%2045Z%22%20fill%3D%22%23D9517A%22%2F%3E%0A%3Cpath%20d%3D%22M47.500%2045.600%20H61%22%20stroke%3D%22%23A93458%22%20stroke-width%3D%222.600%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M40%2056%20a2.100%202.100%200%201%200%200.010%200Z%22%20fill%3D%22%235A1B31%22%2F%3E%0A%3Cpath%20d%3D%22M31%2061%20V64.500%22%20stroke%3D%22%23A93458%22%20stroke-width%3D%221.800%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+  <style>
+    :root {
+      --brand: #ffd84a;
+      --cream: #fff4d6;
+      --page: #fffbf0;
+      --ink: #17140c;
+      --muted: #56503f;
+      --card: #ffffff;
+      --line: #eadfbd;
+      --link: #7a4b00;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--page);
+      line-height: 1.65;
+      overflow-wrap: break-word;
+    }
+
+    main {
+      width: min(920px, 100% - 32px);
+      margin: 0 auto;
+      padding: 40px 0;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 190px;
+      gap: 28px;
+      align-items: center;
+      padding: 36px;
+      border-radius: 28px;
+      background: var(--brand);
+    }
+
+    .hero svg {
+      display: block;
+      width: 100%;
+      border-radius: 50%;
+      background: var(--cream);
+    }
+
+    .app { margin: 0 0 10px; color: var(--ink); font-weight: 700; }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5.5vw, 3.3rem);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+
+    .lede { margin: 16px 0 0; max-width: 34em; color: #3a3216; font-size: 1.08rem; }
+
+    .updated {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      color: var(--brand);
+      background: var(--ink);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 18px 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .grid li {
+      margin: 0;
+      padding: 16px 18px;
+      border-radius: 18px;
+      color: var(--ink);
+      background: var(--cream);
+      font-weight: 700;
+    }
+
+    section {
+      margin-top: 16px;
+      padding: 28px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--card);
+    }
+
+    h2 { margin: 0 0 10px; font-size: 1.5rem; line-height: 1.3; }
+    h3 { margin: 20px 0 6px; font-size: 1.05rem; }
+    p { margin: 0 0 12px; color: var(--muted); }
+    section > :last-child { margin-bottom: 0; }
+    section ul { margin: 8px 0 12px; padding-left: 1.2rem; color: var(--muted); }
+    section li + li { margin-top: 8px; }
+    strong { color: var(--ink); }
+    code { padding: 1px 6px; border-radius: 6px; color: var(--ink); background: var(--cream); font-size: 0.92em; }
+
+    a { color: var(--link); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+    a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+
+    footer { padding: 26px 4px 0; color: var(--muted); text-align: center; font-size: 0.92rem; }
+
+    @media (max-width: 720px) {
+      main { width: calc(100% - 24px); padding: 16px 0 28px; }
+      .hero { grid-template-columns: 1fr; gap: 20px; padding: 24px; }
+      .hero svg { width: 112px; grid-row: 1; }
+      section { padding: 22px; }
+      .grid { grid-template-columns: 1fr; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <div>
+        <p class="app">Sổ Thu Chi</p>
+        <h1>Chính sách quyền riêng tư</h1>
+        <p class="lede">
+          Sổ thu chi của bạn nằm trên điện thoại của bạn. App không có tài khoản, không kết nối Internet
+          và không gửi dữ liệu đi đâu.
+        </p>
+        <span class="updated">Cập nhật: 22/12/2026</span>
+      </div>
+      <svg viewBox="18 18 72 72" role="img" aria-label="Biểu tượng Sổ Thu Chi"><path d="M54 24 a10 10 0 1 0 0.01 0Z" fill="#FFC93C"/>
+<path d="M54 27.2 a6.8 6.8 0 1 0 0.01 0Z" fill="#F4A71D"/>
+<path d="M51 34 a3.1 3.1 0 1 0 6.2 0 a3.1 3.1 0 1 0 -6.2 0Z M56.6 29.4 V37.2 M54.2 31 H58.8" fill="none" stroke="#FFF3C4" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M41 72 V80 a2.5 2.5 0 0 0 2.5 2.5 H47.500 a2.5 2.5 0 0 0 2.500 -2.500 V74Z M61 74 V80 a2.500 2.500 0 0 0 2.500 2.500 H67.500 a2.500 2.500 0 0 0 2.500 -2.500 V70Z" fill="#D9517A"/>
+<path d="M77 56 q6 0 5.500 -5.500" fill="none" stroke="#D9517A" stroke-width="2.600" stroke-linecap="round"/>
+<path d="M55 41 C70 41 79 48.500 79 59.500 C79 70.500 69 77.500 55 77.500 C46 77.500 39 74.500 35 69.500 H30.500 a3 3 0 0 1 -3 -3 V58.500 a3 3 0 0 1 3 -3 H33 C36 46.500 44.500 41 55 41Z" fill="#F2789F"/>
+<path d="M38 50.500 L36.500 41.500 a1.500 1.500 0 0 1 2.200 -1.500 L48.500 45Z" fill="#D9517A"/>
+<path d="M47.500 45.600 H61" stroke="#A93458" stroke-width="2.600" stroke-linecap="round"/>
+<path d="M40 56 a2.100 2.100 0 1 0 0.010 0Z" fill="#5A1B31"/>
+<path d="M31 61 V64.500" stroke="#A93458" stroke-width="1.800" stroke-linecap="round"/></svg>
+    </header>
+
+    <ul class="grid" aria-label="Điểm chính">
+      <li>Dữ liệu chỉ lưu trên máy</li>
+      <li>Không cần quyền Internet</li>
+      <li>Không quảng cáo, không theo dõi</li>
+    </ul>
+
+    <section>
+      <h2>Giới thiệu</h2>
+      <p>
+        Sổ Thu Chi (“ứng dụng”) do DaiX Labs phát triển. Chính sách này giải thích ứng dụng lưu những gì,
+        lưu ở đâu và bạn kiểm soát dữ liệu đó như thế nào.
+      </p>
+    </section>
+
+    <section>
+      <h2>Dữ liệu ứng dụng lưu</h2>
+      <p>Ứng dụng chỉ lưu những gì bạn tự nhập hoặc tự cài đặt:</p>
+      <ul>
+        <li>Các khoản thu và chi: số tiền, ngày, ghi chú và danh mục.</li>
+        <li>Danh mục: tên, icon, màu và thứ tự.</li>
+        <li>Cài đặt sao lưu: bật hay tắt, chu kỳ và thời điểm sao lưu gần nhất.</li>
+      </ul>
+      <p>
+        Dữ liệu này nằm trong bộ nhớ riêng của ứng dụng trên thiết bị. Gợi ý, tìm kiếm và thống kê đều được
+        tính ngay trên máy. <strong>DaiX Labs không nhận được và không xem được dữ liệu của bạn.</strong>
+      </p>
+    </section>
+
+    <section>
+      <h2>File sao lưu</h2>
+      <p>
+        Để bạn không mất dữ liệu khi gỡ ứng dụng, ứng dụng ghi một file sao lưu vào thư mục
+        <code>Download/SoThuChi</code> trên thiết bị. Tính năng tự động sao lưu được bật sẵn, và bạn có thể
+        tắt trong phần Cài đặt.
+      </p>
+      <ul>
+        <li>
+          File <strong>không được mã hóa</strong>. Người mở được bộ nhớ của thiết bị, hoặc ứng dụng được bạn
+          cho phép truy cập file, có thể đọc nội dung bên trong.
+        </li>
+        <li>File vẫn còn sau khi gỡ ứng dụng. Muốn xóa hẳn, bạn cần tự xóa file này.</li>
+        <li>Nếu bạn chép file sang nơi khác, ví dụ dịch vụ đám mây, chính sách của nơi đó sẽ áp dụng.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Quyền trên thiết bị</h2>
+      <p>
+        Ứng dụng không yêu cầu bạn cấp quyền nào: không Internet, vị trí, danh bạ, máy ảnh, micro hay thông báo.
+      </p>
+      <p>
+        Khi khôi phục dữ liệu, bạn tự chọn file qua trình chọn file của Android, và ứng dụng chỉ đọc đúng file đó.
+      </p>
+    </section>
+
+    <section>
+      <h2>Chia sẻ dữ liệu và bên thứ ba</h2>
+      <p>
+        Ứng dụng không bán hay chia sẻ dữ liệu của bạn, và không chứa công cụ quảng cáo hay phân tích hành vi.
+      </p>
+      <p>
+        Nếu bạn cài ứng dụng từ Google Play, Google có thể thu thập thông tin về lượt cài đặt và sự cố theo
+        <a href="https://policies.google.com/privacy?hl=vi">Chính sách quyền riêng tư của Google</a>.
+        Google có thể cung cấp cho DaiX Labs số liệu thống kê và báo cáo lỗi kỹ thuật từ nguồn này.
+      </p>
+    </section>
+
+    <section>
+      <h2>Quyền kiểm soát của bạn</h2>
+      <ul>
+        <li>Sửa hoặc xóa từng khoản thu chi bất cứ lúc nào trong ứng dụng.</li>
+        <li>Tắt tự động sao lưu, hoặc đổi chu kỳ sao lưu, trong phần Cài đặt.</li>
+        <li>
+          Xóa toàn bộ dữ liệu: gỡ ứng dụng, rồi xóa thư mục <code>Download/SoThuChi</code>.
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Trẻ em</h2>
+      <p>
+        Ứng dụng không hướng đến trẻ em dưới 13 tuổi, và DaiX Labs không thu thập thông tin cá nhân của trẻ em.
+      </p>
+    </section>
+
+    <section>
+      <h2>Thay đổi chính sách</h2>
+      <p>
+        Khi chính sách thay đổi, bản mới sẽ được đăng tại trang này kèm ngày cập nhật.
+      </p>
+    </section>
+
+    <section>
+      <h2>Liên hệ</h2>
+      <p>
+        Nếu có câu hỏi về chính sách này, hãy liên hệ DaiX Labs qua
+        <a href="mailto:nguyenvoxuandaikk113@gmail.com">nguyenvoxuandaikk113@gmail.com</a>.
+      </p>
+    </section>
+
+    <section lang="en">
+      <h2>English summary</h2>
+      <p>
+        So Thu Chi is an offline personal expense tracker by DaiX Labs. Everything you enter is stored only on your
+        device. The app has no internet permission, accounts, ads or analytics, and DaiX Labs never receives your
+        data. An unencrypted backup file is saved to <code>Download/SoThuChi</code> on the device; you can turn this
+        off in Settings. To delete all data, uninstall the app and delete that folder. If you install the app from
+        Google Play, Google may process installation and crash data under its own privacy policy.
+      </p>
+    </section>
+
+    <footer>Chính sách có hiệu lực từ ngày 22/12/2026. © DaiX Labs</footer>
+  </main>
+</body>
+</html>

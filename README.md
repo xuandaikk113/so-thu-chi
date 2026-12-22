@@ -36,6 +36,8 @@ App cài từ Google Play và app cài từ file APK có chữ ký khác nhau, m
 Dữ liệu nằm trong SQLite riêng của app. App tự sao lưu ra `Download/SoThuChi/so-thu-chi-backup.json` theo chu kỳ
 trong Cài đặt, mỗi lần mở app nếu đã đến hạn. Bản sau thay bản trước. Khôi phục bằng Cài đặt → Khôi phục từ file.
 
+Chính sách quyền riêng tư: `index.html`, đăng qua GitHub Pages tại https://xuandaikk113.github.io/so-thu-chi/
+
 ## Nguồn icon
 
 - Icon ứng dụng: tự vẽ cho app này.
