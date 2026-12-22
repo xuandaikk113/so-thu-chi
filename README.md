@@ -11,8 +11,25 @@ flutter build apk --release --split-per-abi   # điện thoại thật: build/ap
 flutter test
 ```
 
-Bản phát hành đang ký bằng khóa debug của máy build. Build trên máy khác thì khóa khác: phải gỡ app cũ mới cài được,
-nên hãy sao lưu trước.
+## Phát hành lên Google Play (thử nghiệm nội bộ)
+
+Khóa tải lên khai báo trong `android/key.properties` (không nằm trong git):
+
+```
+storeFile=D:/CODE/STS/VIBE/key-store/so-thu-chi.jks
+keyAlias=upload
+storePassword=...
+keyPassword=...
+```
+
+Mỗi lần phát hành, tăng số sau dấu `+` ở `version` trong `pubspec.yaml`, rồi:
+
+```sh
+flutter build appbundle --release   # build/app/outputs/bundle/release/app-release.aab
+```
+
+Không có `key.properties` thì bản release ký bằng khóa debug: cài thử được, nhưng Google Play từ chối.
+App cài từ Google Play và app cài từ file APK có chữ ký khác nhau, muốn đổi qua lại phải sao lưu, gỡ rồi khôi phục.
 
 ## Dữ liệu
 
