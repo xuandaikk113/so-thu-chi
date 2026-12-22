@@ -26,7 +26,7 @@ Future<void> show(WidgetTester t, Widget home) async {
   t.view.physicalSize = const Size(1080, 2400);
   t.view.devicePixelRatio = 2.625;
   addTearDown(t.view.reset);
-  await t.pumpWidget(themedApp(home));
+  await t.pumpWidget(themedApp(home, store));
   await t.pumpAndSettle();
 }
 

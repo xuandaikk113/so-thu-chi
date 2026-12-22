@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../blocks.dart';
 import '../calc.dart';
 import '../models.dart';
 import '../query.dart';
 import '../store.dart';
 import '../text.dart';
+import '../theme.dart';
 import '../widgets.dart';
 
 final _operator = RegExp('[+−×÷]');
@@ -120,11 +122,11 @@ class _EditScreenState extends State<EditScreen> {
     if (suggestions.length == 1 && suggestions.single.note == _note.text) suggestions.clear();
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: GradientBar(
         leadingWidth: 72,
         leading: TextButton(
           onPressed: () => Navigator.maybePop(context),
-          child: const Text('Hủy', style: TextStyle(color: Colors.black, fontSize: 16)),
+          child: const Text('Hủy', style: TextStyle(color: onBrand, fontSize: 16)),
         ),
         title: Text(widget.record == null ? 'Thêm' : 'Sửa'),
         actions: [
@@ -132,10 +134,11 @@ class _EditScreenState extends State<EditScreen> {
             IconButton(tooltip: 'Xóa', onPressed: _delete, icon: const Icon(PhosphorIconsRegular.trash)),
         ],
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(52),
+          preferredSize: const Size.fromHeight(62),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
             child: Segments(
+              onGradient: true,
               items: kindLabels,
               value: _kind,
               onChanged: (k) => setState(() {
@@ -163,8 +166,12 @@ class _EditScreenState extends State<EditScreen> {
                     ),
             ),
             Container(
-              color: const Color(0xFFECEDF1),
-              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: context.colors.soft,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                boxShadow: [BoxShadow(color: context.colors.shadow, blurRadius: 14, offset: const Offset(0, -4))],
+              ),
+              padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
               child: Column(
                 children: [
                   _amountRow(),
@@ -180,13 +187,13 @@ class _EditScreenState extends State<EditScreen> {
                       counterText: '',
                       isDense: true,
                       filled: true,
-                      fillColor: Colors.white,
+                      fillColor: context.colors.card,
                       prefixIcon: const Icon(PhosphorIconsRegular.notePencil),
                       suffixIcon: _note.text.isEmpty
                           ? null
                           : IconButton(
                               tooltip: 'Xóa ghi chú', onPressed: _note.clear, icon: const Icon(PhosphorIconsRegular.x)),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
                     ),
                   ),
                   if (!typing) ...[
@@ -208,7 +215,7 @@ class _EditScreenState extends State<EditScreen> {
     final result = _operator.hasMatch(_expr) ? evaluate(_expr) : null;
     return Row(
       children: [
-        if (result != null) Text('= ${money(result)}', style: const TextStyle(color: muted, fontSize: 16)),
+        if (result != null) Text('= ${money(result)}', style: TextStyle(color: context.colors.muted, fontSize: 16)),
         const SizedBox(width: 8),
         Expanded(
           child: Align(
@@ -257,28 +264,24 @@ class _EditScreenState extends State<EditScreen> {
   Widget _keypad() {
     final canSave = !_saving && _categoryId != null && evaluate(_expr) != null;
     final today = isoDate(_date) == isoDate(clock());
-    Widget key(String k, {Widget? child, VoidCallback? onTap, Color color = Colors.white, String? label}) => Expanded(
+    Widget key(String k, {Widget? child, VoidCallback? onTap, bool brand = false, String? label}) => Expanded(
           child: Padding(
             key: ValueKey('key$k'),
             padding: const EdgeInsets.all(3),
             child: Semantics(
               button: true,
               label: label,
-              child: Material(
-                color: color,
-                borderRadius: BorderRadius.circular(8),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(8),
-                  onTap: onTap,
-                  child: Center(child: child ?? Text(k, style: const TextStyle(fontSize: 22))),
-                ),
+              child: Block(
+                brand: brand,
+                onTap: onTap,
+                child: Center(child: child ?? Text(k, style: const TextStyle(fontSize: 22))),
               ),
             ),
           ),
         );
     Widget num(String k) => key(k, onTap: () => _press(k));
     Widget pair(String a, String b) => Expanded(child: Row(children: [num(a), num(b)]));
-    Widget row(List<Widget> keys) => SizedBox(height: 54, child: Row(children: keys));
+    Widget row(List<Widget> keys) => SizedBox(height: 58, child: Row(children: keys));
     return Column(
       children: [
         row([
@@ -306,8 +309,8 @@ class _EditScreenState extends State<EditScreen> {
           key('✓',
               label: 'Lưu',
               onTap: canSave ? _save : null,
-              color: canSave ? brand : const Color(0xFFC4C6CC),
-              child: const Icon(PhosphorIconsBold.check)),
+              brand: canSave,
+              child: Icon(PhosphorIconsBold.check, color: canSave ? onBrand : Theme.of(context).disabledColor)),
         ]),
       ],
     );

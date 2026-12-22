@@ -48,3 +48,5 @@ bool matchesWords(String text, String query) {
   final words = _words(text);
   return wanted.every((q) => words.any((w) => w.startsWith(q)));
 }
+
+String percent(double share) => '${(share * 100).toStringAsFixed(1).replaceAll('.', ',')}%';

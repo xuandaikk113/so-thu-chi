@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../blocks.dart';
 import '../models.dart';
 import '../query.dart';
 import '../stats.dart';
 import '../store.dart';
 import '../text.dart';
+import '../theme.dart';
 import '../widgets.dart';
 
 class SearchScreen extends StatefulWidget {
@@ -73,12 +75,12 @@ class _SearchScreenState extends State<SearchScreen> {
               ));
           int total(Kind k) => sumOf(found.where((r) => _store.categories[r.categoryId]!.kind == k));
           return Scaffold(
-            appBar: AppBar(
+            appBar: GradientBar(
               title: const Text('Tìm kiếm'),
               bottom: PreferredSize(
-                preferredSize: const Size.fromHeight(60),
+                preferredSize: const Size.fromHeight(66),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
                   child: TextField(
                     controller: _text,
                     textInputAction: TextInputAction.search,
@@ -86,13 +88,13 @@ class _SearchScreenState extends State<SearchScreen> {
                       hintText: 'Nội dung hoặc danh mục…',
                       isDense: true,
                       filled: true,
-                      fillColor: Colors.white,
+                      fillColor: context.colors.card,
                       prefixIcon: const Icon(PhosphorIconsRegular.magnifyingGlass),
                       suffixIcon: _text.text.isEmpty
                           ? null
                           : IconButton(
                               tooltip: 'Xóa từ khóa', onPressed: _text.clear, icon: const Icon(PhosphorIconsRegular.x)),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
                     ),
                   ),
                 ),
@@ -144,24 +146,32 @@ class _SearchScreenState extends State<SearchScreen> {
                   ),
                 ),
                 if (found.isNotEmpty)
-                  Container(
-                    color: const Color(0xFFF6F6F7),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    child: Row(children: [
-                      Stat('Tìm thấy', '${found.length} khoản'),
-                      const SizedBox(width: 12),
-                      Stat('Tổng chi', money(total(Kind.expense))),
-                      const SizedBox(width: 12),
-                      Stat('Tổng thu', money(total(Kind.income))),
-                    ]),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                    child: StatTiles({
+                      'Tìm thấy': '${found.length} khoản',
+                      'Tổng chi': money(total(Kind.expense)),
+                      'Tổng thu': money(total(Kind.income)),
+                    }),
                   ),
                 Expanded(
                   child: found.isEmpty
                       ? const EmptyState('Không tìm thấy khoản nào')
-                      : ListView.builder(
+                      : CustomScrollView(
                           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                          itemCount: found.length,
-                          itemBuilder: (_, i) => RecordTile(found[i], _store, showDate: true),
+                          slivers: [
+                            SliverPadding(
+                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                              sliver: DecoratedSliver(
+                                decoration: cardDecoration(context),
+                                sliver: SliverList.builder(
+                                  itemCount: found.length,
+                                  itemBuilder: (_, i) =>
+                                      Rise(order: i, child: RecordTile(found[i], _store, showDate: true)),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                 ),
               ],

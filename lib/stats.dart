@@ -73,3 +73,141 @@ List<({DateTime start, int total})> buckets(List<Record> records, Period p) {
       (start: at(i), total: totals[isoDate(at(i)).substring(0, len)] ?? 0),
   ];
 }
+
+/// Kỳ chứa hôm nay. Kỳ Ngày luôn so trọn ngày nên không tính là đang dở.
+bool ongoing(Period p, DateTime now) => p.type != PeriodType.day && p.contains(isoDate(now));
+
+/// Hai khoảng ngày để so với nhau; null khi kỳ chưa bắt đầu.
+({Period current, Period previous})? comparison(Period p, DateTime now) {
+  final today = DateTime(now.year, now.month, now.day);
+  if (p.start.isAfter(today)) return null;
+  final before = p.shift(-1);
+  if (!ongoing(p, now)) return (current: p, previous: before);
+  // Ngày 31 so với tháng ngắn hơn, 29/2 so với năm thường: lấy ngày cuối tháng đó.
+  DateTime sameDay(int y, int m) {
+    final last = DateTime(y, m + 1, 0);
+    return today.day > last.day ? last : DateTime(y, m, today.day);
+  }
+
+  final cut = switch (p.type) {
+    PeriodType.month => sameDay(before.start.year, before.start.month),
+    PeriodType.year => sameDay(before.start.year, today.month),
+    _ => DateTime(before.start.year, before.start.month,
+        before.start.day + Period(PeriodType.custom, p.start, today).days - 1),
+  };
+  return (current: Period(PeriodType.custom, p.start, today), previous: Period(PeriodType.custom, before.start, cut));
+}
+
+List<Record> within(List<Record> records, Period p) => records.where((r) => p.contains(r.date)).toList();
+
+Map<String, int> dayTotals(Iterable<Record> records) {
+  final totals = <String, int>{};
+  for (final r in records) {
+    totals[r.date] = (totals[r.date] ?? 0) + r.amount;
+  }
+  return totals;
+}
+
+/// Phần trăm tăng giảm theo cùng kỳ; null khi không có gì để so.
+double? changePercent(List<Record> records, Period p, DateTime now) {
+  final c = comparison(p, now);
+  if (c == null) return null;
+  final before = sumOf(within(records, c.previous));
+  return before == 0 ? null : (sumOf(within(records, c.current)) - before) / before * 100;
+}
+
+/// Chênh lệch từng danh mục theo cùng kỳ, chênh nhiều nhất trước. Trống khi trọn kỳ trước không có khoản nào.
+List<({int categoryId, int delta, bool isNew})> categoryChanges(List<Record> records, Period p, DateTime now) {
+  final c = comparison(p, now);
+  final before = within(records, p.shift(-1));
+  if (c == null || before.isEmpty) return [];
+  final delta = <int, int>{};
+  for (final r in within(records, c.current)) {
+    delta[r.categoryId] = (delta[r.categoryId] ?? 0) + r.amount;
+  }
+  for (final r in within(before, c.previous)) {
+    delta[r.categoryId] = (delta[r.categoryId] ?? 0) - r.amount;
+  }
+  final known = {for (final r in before) r.categoryId};
+  return [
+    for (final e in delta.entries)
+      if (e.value != 0) (categoryId: e.key, delta: e.value, isNew: !known.contains(e.key)),
+  ]..sort((a, b) => b.delta.abs().compareTo(a.delta.abs()));
+}
+
+/// Cộng dồn theo ngày: kỳ này đến hôm nay, kỳ trước trọn kỳ. Dự kiến chỉ có khi kỳ đang dở và kỳ trước có khoản.
+({List<int> current, List<int> previous, int? forecast}) pace(List<Record> records, Period p, DateTime now) {
+  List<int> running(Period q) {
+    final totals = dayTotals(within(records, q));
+    var sum = 0;
+    return [
+      for (var i = 0; i < q.days; i++)
+        sum += totals[isoDate(DateTime(q.start.year, q.start.month, q.start.day + i))] ?? 0,
+    ];
+  }
+
+  final c = comparison(p, now), before = within(records, p.shift(-1));
+  int? forecast;
+  if (c != null && ongoing(p, now) && before.isNotEmpty) {
+    final rest = sumOf(before) - sumOf(within(before, c.previous));
+    final guess = sumOf(within(records, c.current)) + rest, entered = sumOf(within(records, p));
+    forecast = guess > entered ? guess : entered;
+  }
+  return (current: c == null ? [] : running(c.current), previous: running(p.shift(-1)), forecast: forecast);
+}
+
+/// Trung bình từng thứ, Thứ Hai trước. Null khi chưa đủ 14 ngày để mỗi thứ có ít nhất 2 lần.
+List<int>? weekdayAverages(List<Record> records, Period p, DateTime now) {
+  final span = comparison(p, now)?.current;
+  if (span == null || span.days < 14) return null;
+  final totals = List.filled(7, 0), times = List.filled(7, 0);
+  for (var i = 0; i < span.days; i++) {
+    times[(span.start.weekday - 1 + i) % 7]++;
+  }
+  for (final r in within(records, span)) {
+    totals[DateTime.parse(r.date).weekday - 1] += r.amount;
+  }
+  return [for (var i = 0; i < 7; i++) (totals[i] / times[i]).round()];
+}
+
+/// Bậc 1 đến 4 theo thứ hạng, để một ngày rất lớn không làm các ngày khác nhạt hết.
+Map<String, int> heatLevels(Map<String, int> totals) => {
+      for (final e in totals.entries)
+        e.key: (totals.values.where((v) => v <= e.value).length * 4 / totals.length).ceil(),
+    };
+
+/// Gom theo danh mục: nhiều khoản nhất trước, bằng nhau thì tổng tiền lớn hơn trước. Giữ thứ tự khoản trong nhóm.
+List<({int categoryId, List<Record> records})> byMostUsed(List<Record> records) {
+  final groups = <int, List<Record>>{};
+  for (final r in records) {
+    (groups[r.categoryId] ??= []).add(r);
+  }
+  return [for (final e in groups.entries) (categoryId: e.key, records: e.value)]..sort((a, b) =>
+      a.records.length != b.records.length
+          ? b.records.length - a.records.length
+          : sumOf(b.records).compareTo(sumOf(a.records)));
+}
+
+/// Theo số tiền; bằng tiền thì khoản mới hơn trước.
+List<Record> byAmount(List<Record> records, {bool ascending = false}) => [...records]..sort((a, b) =>
+    a.amount != b.amount ? (a.amount.compareTo(b.amount)) * (ascending ? 1 : -1) : newestFirst(a, b));
+
+List<Record> largest(List<Record> records) => byAmount(records).take(5).toList();
+
+/// Sáu tháng kết thúc ở tháng cuối kỳ, không quá tháng hiện tại.
+List<({DateTime month, int income, int expense})> sixMonths(
+    List<Record> records, Kind Function(Record) kindOf, Period p, DateTime now) {
+  final end = p.end.isAfter(now) ? now : p.end;
+  return [
+    for (var i = 5; i >= 0; i--)
+      () {
+        final m = periodOf(PeriodType.month, DateTime(end.year, end.month - i));
+        final list = within(records, m);
+        return (
+          month: m.start,
+          income: sumOf(list.where((r) => kindOf(r) == Kind.income)),
+          expense: sumOf(list.where((r) => kindOf(r) == Kind.expense)),
+        );
+      }(),
+  ];
+}

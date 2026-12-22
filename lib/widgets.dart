@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import 'blocks.dart';
 import 'icons.dart';
 import 'models.dart';
 import 'screens/edit.dart';
 import 'store.dart';
 import 'text.dart';
+import 'theme.dart';
 
-const brand = Color(0xFFFFD84A);
-const incomeColor = Color(0xFF00796B);
-const muted = Color(0xFF616161);
-
+/// Icon danh mục: khối mặt phẳng theo màu của danh mục, nổi lên nhờ cạnh dày bên dưới.
 class CategoryIcon extends StatelessWidget {
   const CategoryIcon(this.category, {super.key, this.size = 44, this.selected = false});
 
@@ -21,11 +21,34 @@ class CategoryIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = Color(category.color);
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: selected ? color : color.withValues(alpha: 0.14)),
-      child: Icon(iconFor(category.icon), size: size * 0.55, color: selected ? Colors.white : color),
+    final depth = size * 0.09;
+    return AnimatedScale(
+      scale: selected ? 1.08 : 1,
+      duration: const Duration(milliseconds: 600),
+      curve: selected ? Curves.elasticOut : Curves.easeOut,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        width: size,
+        height: size - depth,
+        margin: EdgeInsets.only(bottom: depth),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(size * 0.3),
+          boxShadow: [
+            // Viền của ô đang chọn: một vòng cam rồi một vòng nền, không làm đổi kích thước.
+            BoxShadow(
+                color: selected ? context.scheme.primary : Colors.transparent,
+                offset: Offset(0, depth / 2),
+                spreadRadius: selected ? 5 + depth / 2 : 0),
+            BoxShadow(
+                color: selected ? context.scheme.surface : Colors.transparent,
+                offset: Offset(0, depth / 2),
+                spreadRadius: selected ? 2 + depth / 2 : 0),
+            BoxShadow(color: Color.lerp(color, Colors.black, 0.35)!, offset: Offset(0, depth)),
+          ],
+        ),
+        child: Icon(iconFor(category.icon), size: size * 0.55, color: readableOn(color)),
+      ),
     );
   }
 }
@@ -44,24 +67,29 @@ class CategoryCell extends StatelessWidget {
         button: true,
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
-          onTap: onTap,
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              const SizedBox(height: 8), // chỗ cho viền của ô đang chọn
               CategoryIcon(category, size: 50, selected: selected),
-              const SizedBox(height: 4),
-              Text(category.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12, height: 1.15, fontWeight: selected ? FontWeight.w700 : null)),
+              const SizedBox(height: 7),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(category.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12, height: 1.15, fontWeight: selected ? FontWeight.w700 : null)),
+              ),
             ],
           ),
         ),
       );
 }
 
-const categoryGrid = SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4, mainAxisExtent: 94);
+const categoryGrid = SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4, mainAxisExtent: 92);
 
 /// Một khoản thu chi: chạm để sửa, vuốt trái để xóa.
 class RecordTile extends StatelessWidget {
@@ -102,25 +130,28 @@ class RecordTile extends StatelessWidget {
       direction: DismissDirection.endToStart,
       confirmDismiss: (_) => _delete(context),
       background: Container(
-        color: Colors.red.shade700,
+        color: context.scheme.error,
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 24),
-        child: const Icon(PhosphorIconsRegular.trash, color: Colors.white),
+        child: Icon(PhosphorIconsRegular.trash, color: context.scheme.onError),
       ),
-      child: ListTile(
-        leading: CategoryIcon(c),
-        title: Text(hasNote ? record.note : c.name, maxLines: 2, overflow: TextOverflow.ellipsis),
-        subtitle: sub.isEmpty ? null : Text(sub, style: const TextStyle(color: muted)),
-        trailing: Text('${income ? '+' : '-'}${money(record.amount)}',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: income ? incomeColor : Colors.black87)),
-        onTap: () => openEdit(context, store, record),
+      child: Material(
+        type: MaterialType.transparency,
+        child: ListTile(
+          leading: CategoryIcon(c),
+          title: Text(hasNote ? record.note : c.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+          subtitle: sub.isEmpty ? null : Text(sub, style: TextStyle(color: context.colors.muted)),
+          trailing: Text('${income ? '+' : '-'}${money(record.amount)}',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: income ? context.colors.income : context.scheme.onSurface)),
+          onTap: () => openEdit(context, store, record),
+        ),
       ),
     );
   }
 }
 
 Future<void> openEdit(BuildContext context, AppStore store, [Record? record]) => Navigator.of(context)
-    .push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => EditScreen(store: store, record: record)));
+    .push(MaterialPageRoute<void>(fullscreenDialog: record == null, builder: (_) => EditScreen(store: store, record: record)));
 
 class EmptyState extends StatelessWidget {
   const EmptyState(this.text, {super.key});
@@ -133,52 +164,91 @@ class EmptyState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(PhosphorIconsLight.receipt, size: 64, color: Colors.grey),
+              Icon(PhosphorIconsLight.receipt, size: 64, color: context.colors.muted),
               const SizedBox(height: 12),
-              Text(text, textAlign: TextAlign.center, style: const TextStyle(color: muted, fontSize: 16)),
+              Text(text, textAlign: TextAlign.center, style: TextStyle(color: context.colors.muted, fontSize: 16)),
             ],
           ),
         ),
       );
 }
 
-/// Nút chọn nhiều mục kiểu app gốc: ô đang chọn nền đen chữ vàng.
+/// Nút chọn nhiều mục: rãnh lõm, viên nổi trượt sang mục đang chọn.
 class Segments<T> extends StatelessWidget {
-  const Segments({super.key, required this.items, required this.value, required this.onChanged});
+  const Segments(
+      {super.key, required this.items, required this.value, required this.onChanged, this.onGradient = false});
 
   final Map<T, String> items;
   final T value;
   final ValueChanged<T> onChanged;
 
+  /// Nằm trên đầu trang gradient: viên màu kem, vì viên gradient sẽ chìm vào nền.
+  final bool onGradient;
+
   @override
-  Widget build(BuildContext context) => Container(
-        height: 40,
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(border: Border.all(), borderRadius: BorderRadius.circular(8)),
-        child: Row(
-          children: [
-            for (final e in items.entries)
-              Expanded(
-                child: Semantics(
-                  button: true,
-                  selected: e.key == value,
-                  child: Material(
-                    color: e.key == value ? Colors.black : Colors.transparent,
-                    child: InkWell(
-                      onTap: () => onChanged(e.key),
-                      child: Center(
-                        child: Text(e.value,
-                            style: TextStyle(
-                                fontWeight: e.key == value ? FontWeight.w700 : null,
-                                color: e.key == value ? brand : Colors.black)),
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final index = items.keys.toList().indexOf(value), n = items.length;
+    final radius = BorderRadius.circular(16);
+    return Container(
+      height: 44,
+      decoration: BoxDecoration(color: onGradient ? const Color(0x26000000) : c.line, borderRadius: radius),
+      child: Stack(
+        children: [
+          AnimatedAlign(
+            duration: const Duration(milliseconds: 380),
+            curve: const Cubic(0.3, 1.25, 0.5, 1), // vượt nhẹ rồi về chỗ
+            alignment: Alignment(n < 2 ? 0 : -1 + 2 * index / (n - 1), 0),
+            child: FractionallySizedBox(
+              widthFactor: 1 / n,
+              child: Container(
+                margin: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: onGradient ? const Color(0xFFFFF8EF) : null,
+                  gradient: onGradient ? null : brandGradient,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 4, offset: Offset(0, 2))],
+                ),
+              ),
+            ),
+          ),
+          Material(
+            type: MaterialType.transparency,
+            child: Row(
+              children: [
+                for (final e in items.entries)
+                  Expanded(
+                    child: Semantics(
+                      button: true,
+                      selected: e.key == value,
+                      child: InkWell(
+                        borderRadius: radius,
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          onChanged(e.key);
+                        },
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(e.value,
+                                  style: TextStyle(
+                                      fontWeight: e.key == value ? FontWeight.w700 : null,
+                                      color: e.key == value || onGradient ? onBrand : context.scheme.onSurface)),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
-          ],
-        ),
-      );
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 const kindLabels = {Kind.expense: 'Chi', Kind.income: 'Thu'};
@@ -194,13 +264,58 @@ class Stat extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: const TextStyle(color: Colors.black87, fontSize: 13)),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+            FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: const TextStyle(fontSize: 13))),
+            // Số mới cuộn lên thay số cũ.
+            ClipRect(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 450),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                layoutBuilder: (now, old) => Stack(alignment: Alignment.centerLeft, children: [...old, ?now]),
+                transitionBuilder: (child, a) => FadeTransition(
+                  opacity: a,
+                  child: SlideTransition(
+                      position: a.drive(Tween(begin: Offset(0, child.key == ValueKey(value) ? 0.9 : -0.9), end: Offset.zero)),
+                      child: child),
+                ),
+                child: FittedBox(
+                  key: ValueKey(value),
+                  fit: BoxFit.scaleDown,
+                  child: Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                ),
+              ),
             ),
           ],
         ),
+      );
+}
+
+/// Hàng ô số liệu, mỗi số một khối riêng.
+class StatTiles extends StatelessWidget {
+  const StatTiles(this.items, {super.key});
+  final Map<String, String> items;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        spacing: 10,
+        children: [
+          for (final e in items.entries)
+            Expanded(
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                decoration: BoxDecoration(
+                  color: context.colors.card,
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: [BoxShadow(color: context.colors.brandEdge, offset: const Offset(0, 4))],
+                ),
+                child: DefaultTextStyle.merge(
+                  style: TextStyle(color: context.scheme.onSurface),
+                  child: Row(children: [Stat(e.key, e.value)]),
+                ),
+              ),
+            ),
+        ],
       );
 }
 
@@ -214,7 +329,7 @@ Future<bool> confirm(BuildContext context, {required String title, required Stri
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Hủy')),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red.shade700),
+            style: TextButton.styleFrom(foregroundColor: context.scheme.error),
             child: Text(action),
           ),
         ],
@@ -231,4 +346,29 @@ Future<bool> guard(ScaffoldMessengerState messenger, Future<void> Function() wor
     messenger.showSnackBar(SnackBar(content: Text('Không lưu được: $e')));
     return false;
   }
+}
+
+/// Cột biểu đồ sáng dần lên đỉnh.
+LinearGradient barGradient(Color color) => LinearGradient(
+    begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [color, Color.lerp(color, Colors.white, 0.2)!]);
+
+class ChartCard extends StatelessWidget {
+  const ChartCard({super.key, required this.title, required this.child, this.order = 0});
+  final int order;
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SoftCard(
+        order: order,
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 12),
+            child,
+          ],
+        ),
+      );
 }

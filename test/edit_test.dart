@@ -4,6 +4,7 @@ import 'package:so_thu_chi/models.dart';
 import 'package:so_thu_chi/screens/edit.dart';
 import 'package:so_thu_chi/screens/home.dart';
 import 'package:so_thu_chi/text.dart';
+import 'package:so_thu_chi/widgets.dart';
 
 import 'ui.dart';
 
@@ -120,5 +121,28 @@ void main() {
     await show(t, EditScreen(store: store, record: store.records.single));
     await tap(t, find.text('Ăn uống'));
     expect(find.text('Đi chợ'), findsOneWidget);
+  });
+
+  testWidgets('trang chủ: sắp xếp theo tiền và theo danh mục, rồi về mặc định', (t) async {
+    await add(t, 'Phở', 'Ăn uống', 45000, today);
+    await add(t, 'Bún', 'Ăn uống', 30000, today);
+    await add(t, 'Xăng', 'Xăng xe', 90000, today);
+    await show(t, HomeScreen(store: store));
+    List<String> order() => [for (final r in t.widgetList<RecordTile>(find.byType(RecordTile))) r.record.note];
+    final usual = order();
+    Future<void> sort(String label) async {
+      await tap(t, find.byTooltip('Sắp xếp'));
+      await tap(t, find.text(label));
+    }
+
+    await sort('Tiền: cao → thấp');
+    expect(order(), ['Xăng', 'Phở', 'Bún']);
+    await sort('Tiền: thấp → cao');
+    expect(order(), ['Bún', 'Phở', 'Xăng']);
+    await sort('Gom theo danh mục');
+    expect(find.text('Ăn uống · 2 khoản'), findsOneWidget);
+    expect(order().last, 'Xăng');
+    await sort('Mặc định (theo ngày)');
+    expect(order(), usual);
   });
 }

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../blocks.dart';
 import '../icons.dart';
 import '../models.dart';
 import '../store.dart';
+import '../theme.dart';
 import '../widgets.dart';
 
 class CategoriesScreen extends StatefulWidget {
@@ -35,25 +37,34 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         builder: (context, _) {
           final list = _dragged ?? widget.store.categoriesOf(_kind, includeHidden: true);
           return Scaffold(
-            appBar: AppBar(
+            appBar: GradientBar(
               title: const Text('Danh mục'),
               bottom: PreferredSize(
-                preferredSize: const Size.fromHeight(52),
+                preferredSize: const Size.fromHeight(62),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                  child: Segments(items: kindLabels, value: _kind, onChanged: (k) => setState(() => _kind = k)),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+                  child: Segments(
+                      items: kindLabels, value: _kind, onGradient: true, onChanged: (k) => setState(() => _kind = k)),
                 ),
               ),
             ),
-            floatingActionButton: FloatingActionButton.extended(
-              backgroundColor: brand,
-              foregroundColor: Colors.black,
-              onPressed: _open,
-              icon: const Icon(PhosphorIconsRegular.plus),
-              label: const Text('Thêm danh mục'),
+            floatingActionButton: Semantics(
+              button: true,
+              child: Block(
+                brand: true,
+                radius: 18,
+                onTap: _open,
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+                  child: Row(mainAxisSize: MainAxisSize.min, spacing: 8, children: [
+                    Icon(PhosphorIconsBold.plus, size: 20),
+                    Text('Thêm danh mục', style: TextStyle(fontWeight: FontWeight.w700)),
+                  ]),
+                ),
+              ),
             ),
             body: ReorderableListView.builder(
-              padding: const EdgeInsets.only(bottom: 96),
+              padding: const EdgeInsets.only(top: 8, bottom: 96),
               buildDefaultDragHandles: false,
               itemCount: list.length,
               // ignore: deprecated_member_use
@@ -63,7 +74,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 return ListTile(
                   key: ValueKey(c.id),
                   leading: Opacity(opacity: c.hidden ? 0.4 : 1, child: CategoryIcon(c)),
-                  title: Text(c.name, style: TextStyle(color: c.hidden ? muted : null)),
+                  title: Text(c.name, style: TextStyle(color: c.hidden ? context.colors.muted : null)),
                   subtitle: c.hidden ? const Text('Đang ẩn') : null,
                   trailing: ReorderableDragStartListener(
                     index: i,
@@ -135,13 +146,13 @@ class _CategoryEditScreenState extends State<CategoryEditScreen> {
     final old = widget.category;
     final color = Color(_color);
     return Scaffold(
-      appBar: AppBar(
+      appBar: GradientBar(
         title: Text(old == null ? 'Thêm danh mục ${kindLabels[widget.kind]!.toLowerCase()}' : 'Sửa danh mục'),
         actions: [
           TextButton(
               onPressed: _save,
               child: const Text('Lưu',
-                  style: TextStyle(color: Colors.black, fontSize: 16, fontWeight: FontWeight.w700))),
+                  style: TextStyle(color: onBrand, fontSize: 16, fontWeight: FontWeight.w700))),
         ],
       ),
       body: ListView(
@@ -149,7 +160,7 @@ class _CategoryEditScreenState extends State<CategoryEditScreen> {
         children: [
           Row(
             children: [
-              CategoryIcon(_draft, size: 60, selected: true),
+              CategoryIcon(_draft, size: 60),
               const SizedBox(width: 16),
               Expanded(
                 child: TextField(
@@ -176,7 +187,7 @@ class _CategoryEditScreenState extends State<CategoryEditScreen> {
                       child: CircleAvatar(
                         radius: 17,
                         backgroundColor: Color(p),
-                        child: p == _color ? const Icon(PhosphorIconsBold.check, color: Colors.white, size: 18) : null,
+                        child: p == _color ? Icon(PhosphorIconsBold.check, color: readableOn(Color(p)), size: 18) : null,
                       ),
                     ),
                   ),
@@ -197,7 +208,7 @@ class _CategoryEditScreenState extends State<CategoryEditScreen> {
                 if (!widget.store.inUse(old.id))
                   Expanded(
                     child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(foregroundColor: Colors.red.shade700),
+                      style: OutlinedButton.styleFrom(foregroundColor: context.scheme.error),
                       onPressed: _delete,
                       child: const Text('Xóa'),
                     ),
@@ -207,8 +218,7 @@ class _CategoryEditScreenState extends State<CategoryEditScreen> {
             if (widget.store.inUse(old.id))
               const Padding(
                 padding: EdgeInsets.only(top: 8),
-                child: Text('Danh mục đang có khoản thu chi nên chỉ ẩn được, không xóa được.',
-                    style: TextStyle(color: muted)),
+                child: Text('Danh mục đang có khoản thu chi nên chỉ ẩn được, không xóa được.'),
               ),
           ],
           for (final g in iconGroups.entries) ...[
@@ -224,7 +234,7 @@ class _CategoryEditScreenState extends State<CategoryEditScreen> {
                     isSelected: i.key == _icon,
                     iconSize: 28,
                     style: IconButton.styleFrom(
-                        foregroundColor: i.key == _icon ? Colors.white : Colors.black87,
+                        foregroundColor: i.key == _icon ? readableOn(color) : context.scheme.onSurface,
                         backgroundColor: i.key == _icon ? color : null),
                     onPressed: () => setState(() => _icon = i.key),
                     icon: Icon(i.value),

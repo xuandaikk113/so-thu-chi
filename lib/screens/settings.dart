@@ -3,8 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../backup.dart';
+import '../blocks.dart';
 import '../store.dart';
 import '../text.dart';
+import '../theme.dart';
 import '../widgets.dart';
 import 'categories.dart';
 
@@ -91,64 +93,84 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Cài đặt')),
+        appBar: GradientBar(title: const Text('Cài đặt')),
         body: ListenableBuilder(
           listenable: _store,
           builder: (context, _) {
             final last = lastBackup(_store), error = _store.setting('backup_error') ?? '';
             final on = backupEnabled(_store);
             return ListView(
+              padding: const EdgeInsets.only(top: 16, bottom: 24),
               children: [
-                ListTile(
-                  leading: const Icon(PhosphorIconsRegular.squaresFour),
-                  title: const Text('Danh mục'),
-                  subtitle: const Text('Thêm, sửa, đổi icon, sắp xếp'),
-                  trailing: const Icon(PhosphorIconsRegular.caretRight),
-                  onTap: () => Navigator.of(context)
-                      .push(MaterialPageRoute<void>(builder: (_) => CategoriesScreen(store: _store))),
+                SoftCard(
+                  order: 0,
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 12, children: [
+                    const Text('Giao diện', style: TextStyle(fontSize: 16)),
+                    Segments(
+                      items: const {ThemeMode.light: 'Sáng', ThemeMode.dark: 'Tối', ThemeMode.system: 'Hệ thống'},
+                      value: themeModeOf(_store),
+                      onChanged: (m) => _run(() => _store.setSetting('theme_mode', m.name)),
+                    ),
+                  ]),
                 ),
-                const Divider(),
-                SwitchListTile(
-                  secondary: const Icon(PhosphorIconsRegular.clockCounterClockwise),
-                  title: const Text('Tự động sao lưu'),
-                  subtitle: const Text('Một file trong Download/SoThuChi, bản sau thay bản trước'),
-                  value: on,
-                  onChanged: (v) => _run(() => _store.setSetting('backup_enabled', v ? '1' : '0')),
-                ),
-                ListTile(
-                  enabled: on,
-                  leading: const Icon(PhosphorIconsRegular.calendarCheck),
-                  title: const Text('Chu kỳ'),
-                  subtitle: Text('Mỗi ${backupDays(_store)} ngày'),
-                  onTap: () => _run(_pickDays),
-                ),
-                ListTile(
-                  enabled: !_busy,
-                  leading: const Icon(PhosphorIconsRegular.floppyDisk),
-                  title: const Text('Sao lưu ngay'),
-                  subtitle: Text(last == null
-                      ? 'Chưa sao lưu lần nào'
-                      : 'Gần nhất: ${last.hour.toString().padLeft(2, '0')}:${last.minute.toString().padLeft(2, '0')} '
-                          '${fullDate(last)}'),
-                  onTap: () => _run(_backup),
-                ),
-                if (error.isNotEmpty)
-                  ListTile(
-                    leading: Icon(PhosphorIconsRegular.warning, color: Colors.red.shade700),
-                    title: Text('Lần tự động sao lưu gần nhất bị lỗi: $error',
-                        style: TextStyle(color: Colors.red.shade700)),
+                SoftCard(
+                  order: 1,
+                  child: ListTile(
+                    leading: const Icon(PhosphorIconsRegular.squaresFour),
+                    title: const Text('Danh mục'),
+                    subtitle: const Text('Thêm, sửa, đổi icon, sắp xếp'),
+                    trailing: const Icon(PhosphorIconsRegular.caretRight),
+                    onTap: () => Navigator.of(context)
+                        .push(MaterialPageRoute<void>(builder: (_) => CategoriesScreen(store: _store))),
                   ),
-                ListTile(
-                  enabled: !_busy,
-                  leading: const Icon(PhosphorIconsRegular.folderOpen),
-                  title: const Text('Khôi phục từ file'),
-                  onTap: () => _run(() => exclusive(_restore)),
                 ),
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 8, 16, 24),
+                SoftCard(
+                  order: 2,
+                  child: Column(children: [
+                    SwitchListTile(
+                      secondary: const Icon(PhosphorIconsRegular.clockCounterClockwise),
+                      title: const Text('Tự động sao lưu'),
+                      subtitle: const Text('Một file trong Download/SoThuChi, bản sau thay bản trước'),
+                      value: on,
+                      onChanged: (v) => _run(() => _store.setSetting('backup_enabled', v ? '1' : '0')),
+                    ),
+                    ListTile(
+                      enabled: on,
+                      leading: const Icon(PhosphorIconsRegular.calendarCheck),
+                      title: const Text('Chu kỳ'),
+                      subtitle: Text('Mỗi ${backupDays(_store)} ngày'),
+                      onTap: () => _run(_pickDays),
+                    ),
+                    ListTile(
+                      enabled: !_busy,
+                      leading: const Icon(PhosphorIconsRegular.floppyDisk),
+                      title: const Text('Sao lưu ngay'),
+                      subtitle: Text(last == null
+                          ? 'Chưa sao lưu lần nào'
+                          : 'Gần nhất: ${last.hour.toString().padLeft(2, '0')}:${last.minute.toString().padLeft(2, '0')} '
+                              '${fullDate(last)}'),
+                      onTap: () => _run(_backup),
+                    ),
+                    if (error.isNotEmpty)
+                      ListTile(
+                        leading: Icon(PhosphorIconsRegular.warning, color: context.scheme.error),
+                        title: Text('Lần tự động sao lưu gần nhất bị lỗi: $error',
+                            style: TextStyle(color: context.scheme.error)),
+                      ),
+                    ListTile(
+                      enabled: !_busy,
+                      leading: const Icon(PhosphorIconsRegular.folderOpen),
+                      title: const Text('Khôi phục từ file'),
+                      onTap: () => _run(() => exclusive(_restore)),
+                    ),
+                  ]),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: Text(
                     'File sao lưu nằm trên chính điện thoại này. Thỉnh thoảng hãy chép sang nơi khác để phòng mất máy.',
-                    style: TextStyle(color: muted),
+                    style: TextStyle(color: context.colors.muted),
                   ),
                 ),
               ],

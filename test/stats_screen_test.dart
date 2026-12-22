@@ -37,6 +37,7 @@ void main() {
     await add(t, 'khác kỳ', 'Ăn uống', 1, '2020-01-01');
     await show(t, StatsScreen(store: store));
     await t.scrollUntilVisible(find.text('Ăn uống'), 200);
+    await t.pumpAndSettle();
     await tap(t, find.text('Ăn uống'));
     expect(find.byType(RecordTile), findsOneWidget);
     expect(find.text('trong kỳ'), findsOneWidget);
