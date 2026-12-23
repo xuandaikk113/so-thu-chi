@@ -100,6 +100,8 @@ void layoutTests(String language) {
           await tap(t, find.text(tab).last);
           if (tab == tr('Stats', 'Thống kê')) {
             await scroll();
+            await reach(find.text(tr('Report', 'Báo cáo')));
+            await scroll();
             await reach(find.text(tr('Analysis', 'Phân tích')));
           }
           await scroll();

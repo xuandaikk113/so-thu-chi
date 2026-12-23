@@ -11,6 +11,9 @@ import '../theme.dart';
 import '../widgets.dart';
 import 'analysis.dart';
 import 'records.dart';
+import 'report.dart';
+
+enum _View { overview, analysis, report }
 
 Map<PeriodType, String> get _typeLabels => {
   PeriodType.day: tr('Day', 'Ngày'),
@@ -30,7 +33,8 @@ class StatsScreen extends StatefulWidget {
 
 class _StatsScreenState extends State<StatsScreen> {
   Kind _kind = Kind.expense;
-  bool _analysis = false;
+  _View _view = _View.overview;
+  int? _year; // của Báo cáo; null là tất cả
   Period _period = periodOf(PeriodType.month, clock());
 
   bool _ofKind(Record r) => widget.store.categories[r.categoryId]!.kind == _kind;
@@ -63,22 +67,28 @@ class _StatsScreenState extends State<StatsScreen> {
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: widget.store,
         builder: (context, _) {
+          final segments = Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+            child: Segments(
+                items: {
+                  _View.overview: tr('Overview', 'Tổng quan'),
+                  _View.analysis: tr('Analysis', 'Phân tích'),
+                  _View.report: tr('Report', 'Báo cáo'),
+                },
+                value: _view,
+                onChanged: (v) => _go(() => _view = v, v.index.compareTo(_view.index))),
+          );
+          if (_view == _View.report) return _report(segments);
           final records = _in(_period);
           final empty = tr('No ${kindLabels[_kind]!.toLowerCase()} in this period',
               'Không có khoản ${kindLabels[_kind]!.toLowerCase()} nào trong kỳ này');
-          final content = _analysis
+          final content = _view == _View.analysis
               ? AnalysisView(store: widget.store, kind: _kind, period: _period, empty: empty)
               : records.isEmpty
                   ? EmptyState(empty)
                   : _content(records);
           final controls = Column(mainAxisSize: MainAxisSize.min, children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-              child: Segments(
-                  items: {false: tr('Overview', 'Tổng quan'), true: tr('Analysis', 'Phân tích')},
-                  value: _analysis,
-                  onChanged: (v) => _go(() => _analysis = v, v ? 1 : -1)),
-            ),
+            segments,
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Segments(
@@ -134,6 +144,38 @@ class _StatsScreenState extends State<StatsScreen> {
           );
         },
       );
+
+  /// Báo cáo có cả thu lẫn chi và mọi tháng, nên đầu trang chọn năm thay cho Chi/Thu và kỳ.
+  Widget _report(Widget segments) {
+    final months = monthlyTotals(widget.store.records, (r) => widget.store.categories[r.categoryId]!.kind);
+    return Scaffold(
+      appBar: GradientBar(
+        title: SizedBox(
+          width: 220,
+          child: YearButton(
+              years: {for (final m in months) m.month.year}.toList(),
+              value: _year,
+              onChanged: (y) => _go(() => _year = y)),
+        ),
+      ),
+      body: Column(children: [
+        segments,
+        Expanded(
+          child: ReportView(
+            months: months,
+            year: _year,
+            onYear: (y) => _go(() => _year = y),
+            onMonth: (m) => _go(() {
+              _view = _View.overview;
+              _period = periodOf(PeriodType.month, m.month);
+              if (m.expense == 0) _kind = Kind.income; // tháng chỉ có thu thì mở luôn phần Thu
+              if (m.income == 0) _kind = Kind.expense;
+            }, -1),
+          ),
+        ),
+      ]),
+    );
+  }
 
   Widget _content(List<Record> records) {
     final now = clock();

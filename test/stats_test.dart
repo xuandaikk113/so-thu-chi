@@ -115,6 +115,16 @@ void main() {
     expect((m.first.expense, m.last.income, m.last.expense), (10, 50, 7));
   });
 
+  test('tổng từng tháng, mới nhất trước', () {
+    final d = [rec('', 1, 10, '2025-12-31'), rec('', 2, 50, '2026-01-01'), rec('', 1, 7, '2026-01-31'), rec('', 1, 3, '2026-01-02')];
+    final m = monthlyTotals(d, (r) => r.categoryId == 2 ? Kind.income : Kind.expense);
+    expect(m, [
+      (month: DateTime(2026), income: 50, expense: 10),
+      (month: DateTime(2025, 12), income: 0, expense: 10),
+    ]);
+    expect(monthlyTotals([], (_) => Kind.expense), isEmpty);
+  });
+
   test('gom danh mục nhiều khoản trước, xếp theo tiền', () {
     final d = [rec('a', 1, 900, '2026-12-03'), rec('b', 2, 5, '2026-12-02'), rec('c', 3, 70, '2026-12-02'), rec('d', 2, 9, '2026-12-01'), rec('e', 4, 80, '2026-12-01')];
     final g = byMostUsed(d);

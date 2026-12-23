@@ -211,3 +211,21 @@ List<({DateTime month, int income, int expense})> sixMonths(
       }(),
   ];
 }
+
+typedef MonthTotals = ({DateTime month, int income, int expense});
+
+/// Thu chi từng tháng có khoản, tháng mới nhất trước.
+List<MonthTotals> monthlyTotals(List<Record> records, Kind Function(Record) kindOf) {
+  final totals = <String, MonthTotals>{};
+  for (final r in records) {
+    final key = r.date.substring(0, 7);
+    final old = totals[key] ?? (month: DateTime.parse('$key-01'), income: 0, expense: 0);
+    final income = kindOf(r) == Kind.income;
+    totals[key] = (
+      month: old.month,
+      income: old.income + (income ? r.amount : 0),
+      expense: old.expense + (income ? 0 : r.amount),
+    );
+  }
+  return totals.values.toList()..sort((a, b) => b.month.compareTo(a.month));
+}

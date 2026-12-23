@@ -1,4 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:so_thu_chi/screens/stats.dart';
 import 'package:so_thu_chi/text.dart';
@@ -29,6 +30,24 @@ void main() {
     expect(find.text('20.000'), findsWidgets);
     await tap(t, find.text('Thu'));
     expect(find.byType(EmptyState), findsOneWidget);
+  });
+
+  testWidgets('báo cáo: chọn năm, chạm tháng thì mở tháng đó', (t) async {
+    await add(t, 'a', 'Ăn uống', 30000, '2025-03-05');
+    await add(t, 'b', 'Lương', 100000, '2025-03-06');
+    await add(t, 'c', 'Ăn uống', 7000, '2024-11-01');
+    await show(t, StatsScreen(store: store));
+    await tap(t, find.text('Báo cáo'));
+    expect(find.text('63.000'), findsOneWidget); // tổng mọi năm
+    expect(find.text('70.000'), findsNWidgets(2)); // cả năm 2025 và tháng 3
+    expect(find.text('-7.000'), findsNWidgets(2));
+    await tap(t, find.byTooltip('Chọn năm'));
+    await tap(t, find.widgetWithText(MenuItemButton, '2024'));
+    expect(find.text('Th 3'), findsNothing);
+    expect(find.text('Cả năm'), findsNothing);
+    await tap(t, find.text('Th 11'));
+    expect(find.text('Tháng 11/2024'), findsOneWidget);
+    expect(find.byType(PieChart), findsOneWidget);
   });
 
   testWidgets('chạm danh mục ra đúng các khoản trong kỳ', (t) async {
