@@ -61,7 +61,7 @@ List<({DateTime start, int total})> buckets(List<Record> records, Period p) {
   if (p.type == PeriodType.day) return [];
   final len = monthlyBuckets(p) ? 7 : 10; // độ dài khóa YYYY-MM hoặc YYYY-MM-DD
   final totals = <String, int>{};
-  for (final r in records.where((r) => p.contains(r.date))) {
+  for (final r in within(records, p)) {
     final k = r.date.substring(0, len);
     totals[k] = (totals[k] ?? 0) + r.amount;
   }
@@ -98,7 +98,11 @@ bool ongoing(Period p, DateTime now) => p.type != PeriodType.day && p.contains(i
   return (current: Period(PeriodType.custom, p.start, today), previous: Period(PeriodType.custom, before.start, cut));
 }
 
-List<Record> within(List<Record> records, Period p) => records.where((r) => p.contains(r.date)).toList();
+List<Record> within(List<Record> records, Period p) {
+  // Đổi ngày ra chữ một lần, không phải cho từng khoản.
+  final from = isoDate(p.start), to = isoDate(p.end);
+  return records.where((r) => r.date.compareTo(from) >= 0 && r.date.compareTo(to) <= 0).toList();
+}
 
 Map<String, int> dayTotals(Iterable<Record> records) {
   final totals = <String, int>{};
@@ -135,15 +139,19 @@ List<({int categoryId, int delta, bool isNew})> categoryChanges(List<Record> rec
   ]..sort((a, b) => b.delta.abs().compareTo(a.delta.abs()));
 }
 
-/// Cộng dồn theo ngày: kỳ này đến hôm nay, kỳ trước trọn kỳ. Dự kiến chỉ có khi kỳ đang dở và kỳ trước có khoản.
+/// Cộng dồn theo ngày, kỳ Năm thì theo tháng: kỳ này đến hôm nay, kỳ trước trọn kỳ. Dự kiến chỉ có khi kỳ đang dở và kỳ trước có khoản.
 ({List<int> current, List<int> previous, int? forecast}) pace(List<Record> records, Period p, DateTime now) {
   List<int> running(Period q) {
     final totals = dayTotals(within(records, q));
+    final points = <int>[];
     var sum = 0;
-    return [
-      for (var i = 0; i < q.days; i++)
-        sum += totals[isoDate(DateTime(q.start.year, q.start.month, q.start.day + i))] ?? 0,
-    ];
+    for (var i = 0; i < q.days; i++) {
+      final d = DateTime(q.start.year, q.start.month, q.start.day + i);
+      sum += totals[isoDate(d)] ?? 0;
+      final monthEnd = DateTime(d.year, d.month, d.day + 1).day == 1;
+      if (p.type != PeriodType.year || monthEnd || i == q.days - 1) points.add(sum);
+    }
+    return points;
   }
 
   final c = comparison(p, now), before = within(records, p.shift(-1));
@@ -169,12 +177,6 @@ List<int>? weekdayAverages(List<Record> records, Period p, DateTime now) {
   }
   return [for (var i = 0; i < 7; i++) (totals[i] / times[i]).round()];
 }
-
-/// Bậc 1 đến 4 theo thứ hạng, để một ngày rất lớn không làm các ngày khác nhạt hết.
-Map<String, int> heatLevels(Map<String, int> totals) => {
-      for (final e in totals.entries)
-        e.key: (totals.values.where((v) => v <= e.value).length * 4 / totals.length).ceil(),
-    };
 
 /// Gom theo danh mục: nhiều khoản nhất trước, bằng nhau thì tổng tiền lớn hơn trước. Giữ thứ tự khoản trong nhóm.
 List<({int categoryId, List<Record> records})> byMostUsed(List<Record> records) {

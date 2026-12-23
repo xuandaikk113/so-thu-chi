@@ -1,3 +1,4 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:so_thu_chi/models.dart';
@@ -27,7 +28,7 @@ void main() {
   Finder list() => find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
   Future<void> reveal(WidgetTester t, Finder f) => t.scrollUntilVisible(f, 200, scrollable: list());
 
-  testWidgets('phân tích: nhận xét, dự kiến, lịch và khoản lớn nhất', (t) async {
+  testWidgets('phân tích: nhận xét, dự kiến, danh mục xuất hiện nhiều và khoản lớn nhất', (t) async {
     await data(t);
     await show(t, StatsScreen(store: store));
     expect(find.text('So với cùng kỳ'), findsOneWidget);
@@ -37,12 +38,18 @@ void main() {
     expect(find.text('Ăn uống tăng nhiều nhất: +700.000.'), findsOneWidget);
     expect(find.text('Nhà cửa chiếm nhiều nhất: 87,7% tổng chi.'), findsOneWidget);
     await reveal(t, find.textContaining('Dự kiến hết kỳ khoảng 5.700.000'));
+    // Điểm neo của tháng: ngày 5 và 20 có khoản chi, và hôm nay (22).
+    final line = t.widget<LineChart>(find.byType(LineChart)).data.lineBarsData.last;
+    expect([for (final s in line.spots) if (line.dotData.checkToShowDot(s, line)) s.x + 1], [5, 20, 22]);
+    expect(find.text('05/12'), findsOneWidget);
     await reveal(t, find.text('mới'));
-    await reveal(t, find.byKey(const ValueKey('day2026-12-20')));
-    await t.ensureVisible(find.byKey(const ValueKey('day2026-12-20')));
+    final frequent = find.ancestor(of: find.text('Danh mục xuất hiện nhiều'), matching: find.byType(ChartCard));
+    await reveal(t, frequent);
+    final food = find.descendant(of: frequent, matching: find.text('Ăn uống'));
+    await t.ensureVisible(food);
     await t.pumpAndSettle();
-    await tap(t, find.byKey(const ValueKey('day2026-12-20')));
-    expect(find.text('Khoản chi'), findsOneWidget);
+    expect(find.descendant(of: frequent, matching: find.text('1 khoản')), findsNWidgets(2));
+    await tap(t, food);
     expect(find.byType(RecordTile), findsOneWidget);
     expect(find.text('Lẩu'), findsOneWidget);
     await tap(t, find.byType(BackButton));

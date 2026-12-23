@@ -3,9 +3,6 @@ import 'package:flutter/services.dart';
 
 import 'theme.dart';
 
-/// Đen hoặc trắng, màu nào rõ hơn trên [background].
-Color readableOn(Color background) => background.computeLuminance() > 0.179 ? Colors.black : Colors.white;
-
 /// Nút khối dày: giữ thì mặt nút lún xuống hết cạnh dưới, thả ra thì nảy lên.
 class Block extends StatefulWidget {
   const Block({super.key, required this.child, this.onTap, this.brand = false, this.edge, this.radius = 14});

@@ -48,10 +48,6 @@ void main() {
         expect(contrast(Colors.white, c), greaterThanOrEqualTo(3), reason: '$p');
       }
     }
-    // Thẻ Phân tích đặt chữ lên màu bất kỳ.
-    for (final p in palette) {
-      expect(contrast(readableOn(Color(p)), Color(p)), greaterThanOrEqualTo(4.5), reason: '$p');
-    }
   });
 
   testWidgets('đổi giao diện: áp dụng ngay và được lưu; giá trị lạ thì theo hệ thống', (t) async {

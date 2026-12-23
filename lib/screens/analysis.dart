@@ -40,8 +40,8 @@ class AnalysisView extends StatelessWidget {
           _insights(all, list, changes, now),
           if (period.days > 1 && comparison(period, now) != null) _pace(context, all, now),
           if (changes.isNotEmpty) _changes(context, changes, now),
+          _mostUsed(context, list),
           if (weekdays != null) _weekdays(context, weekdays),
-          if (period.type == PeriodType.month) _calendar(context, list),
           ChartCard(
             order: 5,
             title: tr('Largest entries', 'Khoản lớn nhất'),
@@ -100,13 +100,46 @@ class AnalysisView extends StatelessWidget {
     final p = pace(all, period, now);
     final color = _color(context), muted = context.colors.muted;
     final forecast = kind == Kind.expense ? p.forecast : null;
+    final yearly = period.type == PeriodType.year;
+    final points = yearly ? 12 : p.previous.length > period.days ? p.previous.length : period.days;
+    // Tháng, hoặc khoảng tự chọn không quá 31 ngày: điểm neo là những ngày thật sự có khoản.
+    final daily = period.type != PeriodType.week && points <= 31 && !yearly;
+    // Nhãn dưới trục: đủ 7 thứ, đủ 12 tháng; trong tháng thì ngày 1 và mỗi 5 ngày để chữ không dính nhau.
+    String label(int i) {
+      final d = DateTime(period.start.year, period.start.month, period.start.day + i);
+      switch (period.type) {
+        case PeriodType.week:
+          return weekdaysShort[i];
+        case PeriodType.year:
+          return '${i + 1}';
+        case PeriodType.month:
+          return (i == 0 || i % 5 == 4) && !d.isAfter(period.end) ? shortDate(d) : '';
+        default:
+          return i % (points / 5).ceil() != 0 || d.isAfter(period.end) ? '' : shortDate(d);
+      }
+    }
+
     LineChartBarData line(List<int> values, Color c, double t, {bool dashed = false}) => LineChartBarData(
           spots: [for (final (i, v) in values.indexed) FlSpot(i.toDouble(), v * t)],
           color: c,
-          barWidth: dashed ? 2 : 4,
+          barWidth: dashed ? 2 : daily ? 3 : 4,
           isStrokeCapRound: true,
           dashArray: dashed ? [6, 5] : null,
-          dotData: FlDotData(show: values.length == 1),
+          dotData: FlDotData(
+            // Kỳ này có thêm điểm ở hôm nay.
+            checkToShowDot: (s, _) {
+              final i = s.x.toInt();
+              if (!dashed && i == values.length - 1) return true;
+              return daily ? !dashed && values[i] > (i == 0 ? 0 : values[i - 1]) : label(i).isNotEmpty;
+            },
+            getDotPainter: (_, _, _, _) => dashed
+                ? FlDotCirclePainter(radius: 2.5, color: c, strokeWidth: 0)
+                : FlDotCirclePainter(
+                    radius: daily ? 2.5 : 4,
+                    color: context.colors.card,
+                    strokeWidth: daily ? 2 : 2.5,
+                    strokeColor: c),
+          ),
           belowBarData: BarAreaData(
             show: !dashed,
             gradient: LinearGradient(
@@ -116,7 +149,6 @@ class AnalysisView extends StatelessWidget {
           ),
         );
     final top = [p.current.last, p.previous.last, 1].reduce((a, b) => a > b ? a : b).toDouble();
-    final days = p.previous.length > period.days ? p.previous.length : period.days;
     return ChartCard(
       order: 1,
       title: kind == Kind.expense ? tr('Spending pace', 'Nhịp chi tiêu') : tr('Income pace', 'Nhịp thu'),
@@ -130,8 +162,8 @@ class AnalysisView extends StatelessWidget {
           ]),
           Semantics(
             label: tr(
-                'Running total by day. This period ${money(p.current.last)}, whole last period ${money(p.previous.last)}',
-                'Cộng dồn theo ngày. Kỳ này ${money(p.current.last)}, trọn kỳ trước ${money(p.previous.last)}'),
+                'Running total by ${yearly ? 'month' : 'day'}. This period ${money(p.current.last)}, whole last period ${money(p.previous.last)}',
+                'Cộng dồn theo ${yearly ? 'tháng' : 'ngày'}. Kỳ này ${money(p.current.last)}, trọn kỳ trước ${money(p.previous.last)}'),
             child: SizedBox(
               height: 180,
               child: Grow(
@@ -139,17 +171,18 @@ class AnalysisView extends StatelessWidget {
                   duration: Duration.zero,
                   LineChartData(
                     minX: 0,
-                    maxX: (days - 1).toDouble(),
+                    maxX: (points - 1).toDouble(),
                     minY: 0,
                     maxY: top * 1.1,
                     borderData: FlBorderData(show: false),
-                    gridData: _grid(context, top),
-                    titlesData: _titles(context, top, (i) {
-                      // Khoảng 5 nhãn, tính theo ngày của kỳ này.
-                      final step = (days / 5).ceil();
-                      final d = DateTime(period.start.year, period.start.month, period.start.day + i);
-                      return i % step != 0 || d.isAfter(period.end) ? '' : shortDate(d);
-                    }),
+                    // Mỗi vạch dọc là một ngày, kỳ Năm là một tháng.
+                    gridData: _grid(context, top).copyWith(
+                      drawVerticalLine: true,
+                      verticalInterval: 1,
+                      getDrawingVerticalLine: (_) =>
+                          FlLine(color: context.colors.line.withValues(alpha: 0.6), strokeWidth: 1),
+                    ),
+                    titlesData: _titles(context, top, label),
                     lineTouchData: LineTouchData(
                       touchTooltipData: LineTouchTooltipData(
                         fitInsideHorizontally: true,
@@ -158,7 +191,7 @@ class AnalysisView extends StatelessWidget {
                         getTooltipItems: (spots) => [
                           for (final s in spots)
                             LineTooltipItem(
-                                '${s.barIndex == 0 ? tr('Last period', 'Kỳ trước') : tr('This period', 'Kỳ này')}, ${tr('day', 'ngày')} ${s.x.toInt() + 1}: ${money(s.y.toInt())}',
+                                '${s.barIndex == 0 ? tr('Last period', 'Kỳ trước') : tr('This period', 'Kỳ này')}, ${yearly ? tr('month', 'tháng') : tr('day', 'ngày')} ${s.x.toInt() + 1}: ${money(s.y.toInt())}',
                                 const TextStyle(color: Colors.white, fontSize: 12)),
                         ],
                       ),
@@ -204,7 +237,7 @@ class AnalysisView extends StatelessWidget {
   Widget _weekdays(BuildContext context, List<int> averages) {
     final top = [...averages, 1].reduce((a, b) => a > b ? a : b).toDouble();
     return ChartCard(
-      order: 3,
+      order: 4,
       title: tr('Average by weekday', 'Trung bình theo thứ'),
       child: Semantics(
         label: [for (final (i, v) in averages.indexed) '${weekdaysShort[i]} ${money(v)}'].join(', '),
@@ -231,71 +264,22 @@ class AnalysisView extends StatelessWidget {
     );
   }
 
-  Widget _calendar(BuildContext context, List<Record> list) {
-    final totals = dayTotals(list), levels = heatLevels(totals);
-    final c = context.colors, color = _color(context);
-    Color shade(int level) => Color.lerp(c.soft, color, const [0.0, 0.2, 0.45, 0.7, 1.0][level])!;
-    Widget cell(DateTime d) {
-      final key = isoDate(d), total = totals[key];
-      final background = shade(levels[key] ?? 0);
-      return Semantics(
-        button: total != null,
-        excludeSemantics: true,
-        label: '${dayLabel(d)}: ${total == null ? tr('no entries', 'không có khoản nào') : money(total)}',
-        onTap: total == null ? null : () => openRecords(context, store, kind, periodOf(PeriodType.day, d)),
-        child: Padding(
-          padding: const EdgeInsets.all(2),
-          child: Material(
-            color: background,
-            borderRadius: BorderRadius.circular(10),
-            child: InkWell(
-              key: ValueKey('day$key'),
-              borderRadius: BorderRadius.circular(10),
-              onTap: total == null ? null : () => openRecords(context, store, kind, periodOf(PeriodType.day, d)),
-              child: Center(
-                child: FittedBox(
-                  child: Text('${d.day}',
-                      style: TextStyle(
-                          color: total == null ? c.muted : readableOn(background),
-                          fontWeight: total == null ? null : FontWeight.w700)),
-                ),
-              ),
+  Widget _mostUsed(BuildContext context, List<Record> list) => ChartCard(
+        order: 3,
+        title: tr('Most frequent categories', 'Danh mục xuất hiện nhiều'),
+        child: Column(children: [
+          for (final g in byMostUsed(list).take(5))
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: CategoryIcon(_category(g.categoryId)),
+              title: Text(_category(g.categoryId).label, maxLines: 2, overflow: TextOverflow.ellipsis),
+              subtitle: Text(entries(g.records.length)),
+              trailing: TrailingMoney(money(sumOf(g.records)),
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: context.scheme.onSurface)),
+              onTap: () => openRecords(context, store, kind, period, g.categoryId),
             ),
-          ),
-        ),
-      );
-    }
-
-    final small = TextStyle(fontSize: 12, color: c.muted);
-    return ChartCard(
-      order: 4,
-      title: kind == Kind.expense ? tr('Spending calendar', 'Lịch chi tiêu') : tr('Income calendar', 'Lịch thu'),
-      child: Column(children: [
-        GridView.count(
-          crossAxisCount: 7,
-          shrinkWrap: true,
-          padding: EdgeInsets.zero,
-          physics: const NeverScrollableScrollPhysics(),
-          children: [
-            for (final w in weekdaysShort) Center(child: FittedBox(child: Text(w, style: small))),
-            for (var i = 1; i < period.start.weekday; i++) const SizedBox(),
-            for (var i = 0; i < period.days; i++)
-              cell(DateTime(period.start.year, period.start.month, period.start.day + i)),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Row(mainAxisAlignment: MainAxisAlignment.end, spacing: 4, children: [
-          Text(tr('Less', 'Ít'), style: small),
-          for (var l = 1; l <= 4; l++)
-            Container(
-                width: 16,
-                height: 16,
-                decoration: BoxDecoration(color: shade(l), borderRadius: BorderRadius.circular(5))),
-          Text(tr('More', 'Nhiều'), style: small),
         ]),
-      ]),
-    );
-  }
+      );
 
   Widget _sixMonths(BuildContext context, DateTime now) {
     final months = sixMonths(store.records, (r) => _category(r.categoryId).kind, period, now);

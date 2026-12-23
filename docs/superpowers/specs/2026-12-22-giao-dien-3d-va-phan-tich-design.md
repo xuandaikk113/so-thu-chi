@@ -146,7 +146,9 @@ Chữ "chi" đổi thành "thu" khi đang xem Thu. Phần không áp dụng cho 
    - Tổng tăng/giảm bao nhiêu % theo quy tắc trên. Chênh dưới 1% thì ghi "gần như bằng".
    - Danh mục tăng nhiều tiền nhất so với kỳ trước (chỉ khi có danh mục tăng).
    - Danh mục chiếm nhiều nhất và phần trăm của nó.
-2. **Nhịp chi tiêu** (Tuần, Tháng, Năm, Tùy chọn từ 2 ngày): hai đường cộng dồn theo ngày. Đường kỳ này dừng ở hôm nay; đường kỳ trước vẽ trọn, nét đứt.
+2. **Nhịp chi tiêu** (Tuần, Tháng, Năm, Tùy chọn từ 2 ngày): hai đường cộng dồn theo ngày, kỳ Năm thì theo tháng. Đường kỳ này dừng ở hôm nay; đường kỳ trước vẽ trọn, nét đứt.
+   Mỗi ngày (hoặc tháng) một vạch dọc. Điểm neo: Tuần đủ 7 thứ, Năm đủ 12 tháng, Tháng là những ngày có khoản; kỳ này có thêm điểm ở hôm nay.
+   Nhãn trục của Tháng là ngày thật (05/12), cách 5 ngày để chữ không dính nhau.
    Dự kiến cuối kỳ = đã chi đến nay + số kỳ trước đã chi trong phần ngày còn lại. Cách này không bị lệch khi tiền nhà trả đầu tháng.
    Nếu tổng đã ghi trong kỳ (kể cả khoản ngày tương lai) lớn hơn thì lấy tổng đó, để dự kiến không bao giờ thấp hơn số đã ghi.
    Chỉ hiện dự kiến cho Chi, kỳ đang dở và trọn kỳ trước có ít nhất một khoản; ghi rõ là "ước tính".
@@ -154,22 +156,21 @@ Chữ "chi" đổi thành "thu" khi đang xem Thu. Phần không áp dụng cho 
    Số chênh tính theo cùng kỳ ở trên. Ghi "mới" chỉ khi danh mục không có khoản nào trong *trọn* kỳ trước, và ẩn cả phần này chỉ khi trọn kỳ trước trống.
    Chạm để xem các khoản của danh mục đó, đến hết hôm nay nếu kỳ đang dở, để tổng khớp với số vừa chạm.
 4. **Theo thứ trong tuần** (Tháng, Năm, Tùy chọn; khi đã qua ít nhất 14 ngày của kỳ, để mỗi thứ có từ 2 lần): cột Thứ Hai → Chủ Nhật, trung bình mỗi thứ = tổng của thứ đó chia cho số lần thứ đó đã qua trong kỳ.
-5. **Lịch chi tiêu** (chỉ Tháng): lưới 7 cột bắt đầu thứ Hai. Độ đậm chia 4 bậc theo thứ hạng trong các ngày có chi, để một ngày trả tiền nhà không làm
-   các ngày khác nhạt hết. Ô có số ngày; chạm thì mở danh sách khoản của ngày đó. Có chú thích Ít → Nhiều.
+5. **Danh mục xuất hiện nhiều** (mọi kỳ, nằm sau phần 3): 5 danh mục có nhiều khoản nhất trong kỳ, kèm số khoản và tổng tiền. Chạm để xem các khoản. (Thay cho Lịch chi tiêu, bỏ ngày 2026-12-23.)
 6. **Khoản lớn nhất** (mọi kỳ): 5 khoản lớn nhất trong kỳ, bằng tiền thì khoản mới hơn trước. Chạm để sửa.
 7. **Thu và chi 6 tháng** (mọi kỳ, không đổi theo nút Chi/Thu): cột đôi cho 6 tháng kết thúc ở tháng chứa ngày cuối kỳ, nhưng không quá tháng hiện tại.
    Dưới biểu đồ là số dư và % để dành của tháng cuối: (thu − chi) / thu, thu bằng 0 thì hiện `—`.
 
 Kỳ không có khoản nào của loại đang chọn: Tổng quan hiện thông báo trống như hiện nay; Phân tích hiện thông báo đó rồi vẫn hiện phần 7, vì phần này không phụ thuộc nút Chi/Thu.
 
-Biểu đồ không chỉ dựa vào màu: đường kỳ trước là nét đứt, tăng giảm có mũi tên và dấu, lịch chạm vào đọc được số, và mỗi biểu đồ có mô tả cho trình đọc màn hình.
+Biểu đồ không chỉ dựa vào màu: đường kỳ trước là nét đứt, tăng giảm có mũi tên và dấu, và mỗi biểu đồ có mô tả cho trình đọc màn hình.
 Các phép tính là hàm Dart thuần trong `lib/stats.dart`, nhận danh sách khoản và ngày hiện tại, không đụng cơ sở dữ liệu.
 
 ## Kiểm tra
 
 - Test tự động cho phép tính: so cùng kỳ (tháng 31 ngày với tháng 30 ngày, 29/2, tuần qua năm mới, khoản ngày tương lai, kỳ tương lai), dự kiến,
-  danh mục mới, trung bình theo thứ, phân bậc lịch, 6 tháng qua năm mới, thu bằng 0.
-- Test màn hình: đổi giao diện thì lưu và áp dụng, mở lại vẫn còn; đổi thẻ giữ nguyên kỳ; chạm ô lịch ra đúng khoản; đổi tab giữ từ khóa tìm kiếm; bấm đổi tab liên tục ra đúng trang.
+  danh mục mới, trung bình theo thứ, nhịp theo năm, 6 tháng qua năm mới, thu bằng 0.
+- Test màn hình: đổi giao diện thì lưu và áp dụng, mở lại vẫn còn; đổi thẻ giữ nguyên kỳ; chạm danh mục ra đúng khoản; đổi tab giữ từ khóa tìm kiếm; bấm đổi tab liên tục ra đúng trang.
 - Test hiện có vẫn phải qua; chỉ sửa test khi giao diện mô tả ở đây thật sự thay đổi.
 - Chụp màn hình trên emulator ở cả sáng và tối cho mọi màn hình, và một lần với cỡ chữ hệ thống lớn.
 - Cuộn danh sách khoảng 1.000 khoản ở bản profile để kiểm tra độ mượt.

@@ -99,11 +99,11 @@ void main() {
     expect(weekdayAverages(d, periodOf(PeriodType.week, now), now), isNull);
   });
 
-  test('bậc màu của lịch', () {
-    expect(heatLevels({'a': 1, 'b': 2, 'c': 3, 'd': 1000000}), {'a': 1, 'b': 2, 'c': 3, 'd': 4});
-    expect(heatLevels({'a': 5}), {'a': 4});
-    expect(heatLevels({'a': 5, 'b': 5}), {'a': 4, 'b': 4});
-    expect(heatLevels({}), isEmpty);
+  test('nhịp theo năm có 12 mốc tháng, năm nay dừng ở tháng này', () {
+    final d = [rec('', 1, 10, '2025-01-31'), rec('', 1, 5, '2025-12-31'), rec('', 1, 7, '2026-02-01')];
+    final p = pace(d, periodOf(PeriodType.year, DateTime(2026)), DateTime(2026, 3, 10));
+    expect(p.previous, [for (var i = 0; i < 11; i++) 10, 15]);
+    expect(p.current, [0, 7, 7]);
   });
 
   test('sáu tháng qua năm mới', () {
