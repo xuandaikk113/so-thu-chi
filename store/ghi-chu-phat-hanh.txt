@@ -1,0 +1,9 @@
+<vi>
+Phiên bản 1.2.0
+
+• Icon danh mục mới: nền chuyển màu, nét trắng đậm, dễ nhìn hơn
+• Thêm màu cho danh mục: 32 màu tươi hơn, xếp theo dải cầu vồng
+• Đầu trang gọn lại, thấy được nhiều khoản thu chi hơn
+• Đổi giao diện sáng/tối mượt hơn
+• Sửa lỗi tràn chữ trên màn hình nhỏ, khi dùng cỡ chữ lớn hoặc chia đôi màn hình
+</vi>

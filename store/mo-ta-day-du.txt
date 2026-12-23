@@ -20,7 +20,7 @@ THỐNG KÊ VÀ BIỂU ĐỒ
 DANH MỤC THEO Ý BẠN
 • 28 danh mục có sẵn, hợp với chi tiêu hằng ngày
 • Tự thêm, đổi tên, ẩn hoặc sắp xếp lại
-• Khoảng 100 icon và 16 màu để chọn
+• Khoảng 100 icon và 32 màu để chọn
 
 DỮ LIỆU LÀ CỦA BẠN
 • Dữ liệu chỉ lưu trên điện thoại, app không có quyền truy cập Internet
