@@ -1,4 +1,7 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -120,7 +123,8 @@ class _AppShellState extends State<AppShell> {
           SearchScreen(store: store),
           SettingsScreen(store: store),
         ].indexed)
-          Cascade(active: _tab == i, child: screen),
+          // Tab đang ẩn không chạy chuyển động nào, kể cả chữ chuyển màu khi đổi giao diện.
+          TickerMode(enabled: _tab == i, child: Cascade(active: _tab == i, child: screen)),
       ]),
       // Nhường chỗ cho kết quả tìm kiếm khi bàn phím mở.
       bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
@@ -187,9 +191,73 @@ class _AppShellState extends State<AppShell> {
   }
 }
 
-Widget themedApp(Widget home, [AppStore? store]) => ListenableBuilder(
-      listenable: Listenable.merge([store]),
-      builder: (_, _) => MaterialApp(
+Widget themedApp(Widget home, [AppStore? store]) => _ThemedApp(home: home, store: store);
+
+/// Đổi sáng/tối: chụp màn hình cũ, đổi màu một lần bên dưới rồi làm mờ ảnh chụp.
+/// Cách mặc định của MaterialApp trộn màu từng khung hình, bắt cả bốn tab dựng lại liên tục nên bị khựng.
+class _ThemedApp extends StatefulWidget {
+  const _ThemedApp({required this.home, this.store});
+  final Widget home;
+  final AppStore? store;
+
+  @override
+  State<_ThemedApp> createState() => _ThemedAppState();
+}
+
+class _ThemedAppState extends State<_ThemedApp> with SingleTickerProviderStateMixin {
+  final _screen = GlobalKey();
+  late final AnimationController _fade;
+  late ThemeMode _mode = themeModeOf(widget.store);
+  ui.Image? _before;
+
+  @override
+  void initState() {
+    super.initState();
+    _fade = AnimationController(vsync: this, duration: const Duration(milliseconds: 300));
+    widget.store?.addListener(_changed);
+  }
+
+  @override
+  void didUpdateWidget(_ThemedApp old) {
+    super.didUpdateWidget(old);
+    if (old.store == widget.store) return;
+    old.store?.removeListener(_changed);
+    widget.store?.addListener(_changed);
+    _mode = themeModeOf(widget.store);
+  }
+
+  @override
+  void dispose() {
+    widget.store?.removeListener(_changed);
+    _fade.dispose();
+    _before?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _changed() async {
+    if (themeModeOf(widget.store) == _mode) return;
+    final frames = WidgetsBinding.instance;
+    await frames.endOfFrame; // chỉ chụp được khi khung hình đã vẽ xong
+    if (!mounted || themeModeOf(widget.store) == _mode) return;
+    final screen = _screen.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final shot = screen.toImageSync(pixelRatio: View.of(context).devicePixelRatio);
+    _before?.dispose();
+    _fade.value = 0;
+    setState(() {
+      _before = shot;
+      _mode = themeModeOf(widget.store);
+    });
+    // Chờ khung hình nặng dựng lại xong mới mờ dần, để không mất đoạn đầu.
+    await frames.endOfFrame;
+    if (!mounted || _before != shot) return;
+    await _fade.forward();
+    if (!mounted || _before != shot) return;
+    setState(() => _before = null);
+    shot.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
         title: 'Sổ Thu Chi',
         debugShowCheckedModeBanner: false,
         locale: const Locale('vi'),
@@ -197,11 +265,22 @@ Widget themedApp(Widget home, [AppStore? store]) => ListenableBuilder(
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         theme: _light,
         darkTheme: _dark,
-        themeMode: themeModeOf(store),
-        builder: (context, child) => AnnotatedRegion(value: overlayOf(context), child: child!),
-        home: home,
-      ),
-    );
+        themeMode: _mode,
+        themeAnimationStyle: AnimationStyle.noAnimation,
+        builder: (context, child) => AnnotatedRegion(
+          value: overlayOf(context),
+          child: Stack(fit: StackFit.expand, children: [
+            RepaintBoundary(key: _screen, child: child),
+            if (_before != null)
+              IgnorePointer(
+                child: FadeTransition(
+                    opacity: ReverseAnimation(_fade), child: RawImage(image: _before, fit: BoxFit.fill)),
+              ),
+          ]),
+        ),
+        home: widget.home,
+      );
+}
 
 final _light = appTheme(Brightness.light);
 final _dark = appTheme(Brightness.dark);

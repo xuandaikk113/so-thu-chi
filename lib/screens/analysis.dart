@@ -186,7 +186,7 @@ class AnalysisView extends StatelessWidget {
               title: Text(_category(c.categoryId).name, maxLines: 2, overflow: TextOverflow.ellipsis),
               subtitle: c.isNew ? Text('mới', style: TextStyle(color: context.colors.muted)) : null,
               trailing: Row(mainAxisSize: MainAxisSize.min, spacing: 6, children: [
-                Text('${c.delta > 0 ? '+' : '-'}${money(c.delta.abs())}',
+                TrailingMoney('${c.delta > 0 ? '+' : '-'}${money(c.delta.abs())}',
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: context.scheme.onSurface)),
                 Icon(c.delta > 0 ? PhosphorIconsBold.arrowUp : PhosphorIconsBold.arrowDown,
                     size: 18, color: c.delta > 0 ? context.colors.expense : context.colors.income),

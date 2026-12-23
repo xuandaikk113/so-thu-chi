@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -128,37 +130,33 @@ class _EditScreenState extends State<EditScreen> {
           onPressed: () => Navigator.maybePop(context),
           child: const Text('Hủy', style: TextStyle(color: onBrand, fontSize: 16)),
         ),
-        title: Text(widget.record == null ? 'Thêm' : 'Sửa'),
+        title: SizedBox(
+          width: 220,
+          child: Segments(
+            onGradient: true,
+            items: kindLabels,
+            value: _kind,
+            onChanged: (k) => setState(() {
+              if (k != _kind) _categoryId = null;
+              _kind = k;
+            }),
+          ),
+        ),
         actions: [
           if (widget.record != null)
             IconButton(tooltip: 'Xóa', onPressed: _delete, icon: const Icon(PhosphorIconsRegular.trash)),
         ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(62),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
-            child: Segments(
-              onGradient: true,
-              items: kindLabels,
-              value: _kind,
-              onChanged: (k) => setState(() {
-                if (k != _kind) _categoryId = null;
-                _kind = k;
-              }),
-            ),
-          ),
-        ),
       ),
       body: SafeArea(
-        child: Column(
-          children: [
+        child: LayoutBuilder(
+          builder: (context, box) => Column(children: [
             Expanded(
               child: typing && suggestions.isNotEmpty
                   // Gợi ý tốt nhất nằm sát ô ghi chú.
                   ? ListView(reverse: true, children: [for (final s in suggestions) _suggestionRow(s)])
                   : GridView.builder(
                       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-                      gridDelegate: categoryGrid,
+                      gridDelegate: categoryGrid(context),
                       itemCount: shown.length,
                       itemBuilder: (_, i) => CategoryCell(shown[i],
                           selected: shown[i].id == _categoryId,
@@ -166,13 +164,16 @@ class _EditScreenState extends State<EditScreen> {
                     ),
             ),
             Container(
+              // Màn thấp: phím ngắn lại, thấp nữa thì phần này cuộn; luôn chừa một hàng danh mục.
+              constraints: BoxConstraints(maxHeight: math.max(box.maxHeight - 110, box.maxHeight / 2)),
               decoration: BoxDecoration(
                 color: context.colors.soft,
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
                 boxShadow: [BoxShadow(color: context.colors.shadow, blurRadius: 14, offset: const Offset(0, -4))],
               ),
-              padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
-              child: Column(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
+                child: Column(
                 children: [
                   _amountRow(),
                   const SizedBox(height: 6),
@@ -199,12 +200,12 @@ class _EditScreenState extends State<EditScreen> {
                   if (!typing) ...[
                     if (suggestions.isNotEmpty) _suggestionChips(suggestions),
                     const SizedBox(height: 6),
-                    _keypad(),
+                    _keypad((box.maxHeight * 0.085).clamp(44, 58)),
                   ],
                 ],
-              ),
+              )),
             ),
-          ],
+          ]),
         ),
       ),
     );
@@ -261,7 +262,7 @@ class _EditScreenState extends State<EditScreen> {
         ),
       );
 
-  Widget _keypad() {
+  Widget _keypad(double keyHeight) {
     final canSave = !_saving && _categoryId != null && evaluate(_expr) != null;
     final today = isoDate(_date) == isoDate(clock());
     Widget key(String k, {Widget? child, VoidCallback? onTap, bool brand = false, String? label}) => Expanded(
@@ -281,7 +282,7 @@ class _EditScreenState extends State<EditScreen> {
         );
     Widget num(String k) => key(k, onTap: () => _press(k));
     Widget pair(String a, String b) => Expanded(child: Row(children: [num(a), num(b)]));
-    Widget row(List<Widget> keys) => SizedBox(height: 58, child: Row(children: keys));
+    Widget row(List<Widget> keys) => SizedBox(height: keyHeight, child: Row(children: keys));
     return Column(
       children: [
         row([

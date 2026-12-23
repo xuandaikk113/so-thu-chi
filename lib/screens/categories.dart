@@ -144,7 +144,6 @@ class _CategoryEditScreenState extends State<CategoryEditScreen> {
   @override
   Widget build(BuildContext context) {
     final old = widget.category;
-    final color = Color(_color);
     return Scaffold(
       appBar: GradientBar(
         title: Text(old == null ? 'Thêm danh mục ${kindLabels[widget.kind]!.toLowerCase()}' : 'Sửa danh mục'),
@@ -175,7 +174,8 @@ class _CategoryEditScreenState extends State<CategoryEditScreen> {
           const SizedBox(height: 16),
           Wrap(
             children: [
-              for (final (i, p) in palette.indexed)
+              // Màu của danh mục cũ có thể không còn trong bảng: vẫn hiện để không mất lựa chọn.
+              for (final (i, p) in [if (old != null && !palette.contains(old.color)) old.color, ...paletteByHue].indexed)
                 Semantics(
                   button: true,
                   selected: p == _color,
@@ -184,10 +184,11 @@ class _CategoryEditScreenState extends State<CategoryEditScreen> {
                     onTap: () => setState(() => _color = p),
                     child: Padding(
                       padding: const EdgeInsets.all(6),
-                      child: CircleAvatar(
-                        radius: 17,
-                        backgroundColor: Color(p),
-                        child: p == _color ? Icon(PhosphorIconsBold.check, color: readableOn(Color(p)), size: 18) : null,
+                      child: Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(shape: BoxShape.circle, gradient: categoryGradient(Color(p))),
+                        child: p == _color ? const Icon(PhosphorIconsBold.check, color: Colors.white, size: 18) : null,
                       ),
                     ),
                   ),
@@ -234,8 +235,8 @@ class _CategoryEditScreenState extends State<CategoryEditScreen> {
                     isSelected: i.key == _icon,
                     iconSize: 28,
                     style: IconButton.styleFrom(
-                        foregroundColor: i.key == _icon ? readableOn(color) : context.scheme.onSurface,
-                        backgroundColor: i.key == _icon ? color : null),
+                        foregroundColor: i.key == _icon ? Colors.white : context.scheme.onSurface,
+                        backgroundColor: i.key == _icon ? categoryGradient(Color(_color)).colors[1] : null),
                     onPressed: () => setState(() => _icon = i.key),
                     icon: Icon(i.value),
                   ),

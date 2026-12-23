@@ -65,6 +65,53 @@ class _StatsScreenState extends State<StatsScreen> {
         builder: (context, _) {
           final records = _in(_period);
           final empty = 'Không có khoản ${kindLabels[_kind]!.toLowerCase()} nào trong kỳ này';
+          final content = _analysis
+              ? AnalysisView(store: widget.store, kind: _kind, period: _period, empty: empty)
+              : records.isEmpty
+                  ? EmptyState(empty)
+                  : _content(records);
+          final controls = Column(mainAxisSize: MainAxisSize.min, children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+              child: Segments(
+                  items: const {false: 'Tổng quan', true: 'Phân tích'},
+                  value: _analysis,
+                  onChanged: (v) => _go(() => _analysis = v, v ? 1 : -1)),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Segments(
+                items: _typeLabels,
+                value: _period.type,
+                onChanged: (t) {
+                  if (t == PeriodType.custom) {
+                    _pickRange();
+                  } else {
+                    _go(() => _period = periodOf(t, clock()));
+                  }
+                },
+              ),
+            ),
+            Row(
+              children: [
+                IconButton(
+                    tooltip: 'Kỳ trước',
+                    onPressed: () => _show(_period.shift(-1)),
+                    icon: const Icon(PhosphorIconsRegular.caretLeft)),
+                Expanded(
+                  child: TextButton(
+                    onPressed: _period.type == PeriodType.custom ? _pickRange : _pickDate,
+                    child: Text(periodLabel(_period),
+                        style: TextStyle(color: context.scheme.onSurface, fontWeight: FontWeight.w600)),
+                  ),
+                ),
+                IconButton(
+                    tooltip: 'Kỳ sau',
+                    onPressed: () => _show(_period.shift(1)),
+                    icon: const Icon(PhosphorIconsRegular.caretRight)),
+              ],
+            ),
+          ]);
           return Scaffold(
             appBar: GradientBar(
               title: SizedBox(
@@ -76,56 +123,12 @@ class _StatsScreenState extends State<StatsScreen> {
                     onChanged: (k) => _go(() => _kind = k)),
               ),
             ),
-            body: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-                  child: Segments(
-                      items: const {false: 'Tổng quan', true: 'Phân tích'},
-                      value: _analysis,
-                      onChanged: (v) => _go(() => _analysis = v, v ? 1 : -1)),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                  child: Segments(
-                    items: _typeLabels,
-                    value: _period.type,
-                    onChanged: (t) {
-                      if (t == PeriodType.custom) {
-                        _pickRange();
-                      } else {
-                        _go(() => _period = periodOf(t, clock()));
-                      }
-                    },
-                  ),
-                ),
-                Row(
-                  children: [
-                    IconButton(
-                        tooltip: 'Kỳ trước',
-                        onPressed: () => _show(_period.shift(-1)),
-                        icon: const Icon(PhosphorIconsRegular.caretLeft)),
-                    Expanded(
-                      child: TextButton(
-                        onPressed: _period.type == PeriodType.custom ? _pickRange : _pickDate,
-                        child: Text(periodLabel(_period),
-                            style: TextStyle(color: context.scheme.onSurface, fontWeight: FontWeight.w600)),
-                      ),
-                    ),
-                    IconButton(
-                        tooltip: 'Kỳ sau',
-                        onPressed: () => _show(_period.shift(1)),
-                        icon: const Icon(PhosphorIconsRegular.caretRight)),
-                  ],
-                ),
-                Expanded(
-                  child: _analysis
-                      ? AnalysisView(store: widget.store, kind: _kind, period: _period, empty: empty)
-                      : records.isEmpty
-                          ? EmptyState(empty)
-                          : _content(records),
-                ),
-              ],
+            // Màn thấp (chia đôi màn hình): phần chọn kỳ cuộn đi để còn chỗ cho biểu đồ.
+            body: LayoutBuilder(
+              builder: (_, box) => box.maxHeight < 360
+                  ? NestedScrollView(
+                      headerSliverBuilder: (_, _) => [SliverToBoxAdapter(child: controls)], body: content)
+                  : Column(children: [controls, Expanded(child: content)]),
             ),
           );
         },
@@ -295,7 +298,7 @@ class _StatsScreenState extends State<StatsScreen> {
       leading: CategoryIcon(c),
       title: Row(children: [
         Expanded(child: Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
-        Text(money(r.total), style: const TextStyle(fontWeight: FontWeight.w600)),
+        TrailingMoney(money(r.total), style: const TextStyle(fontWeight: FontWeight.w600)),
       ]),
       subtitle: Padding(
         padding: const EdgeInsets.only(top: 6),

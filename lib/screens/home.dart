@@ -61,7 +61,7 @@ class _HomeScreenState extends State<HomeScreen> {
               edge: context.colors.brandEdge,
               onTap: () => menu.isOpen ? menu.close() : menu.open(),
               child: SizedBox.square(
-                dimension: 40,
+                dimension: 44,
                 // Chấm nhỏ báo đang không xếp theo mặc định.
                 child: Badge(
                   isLabelVisible: _sort != _Sort.date,
@@ -111,7 +111,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Block(
             edge: context.colors.brandEdge,
             onTap: () => _go(_month.shift(step)),
-            child: SizedBox(width: 48, height: 44, child: Icon(icon, size: 20)),
+            child: SizedBox.square(dimension: 44, child: Icon(icon, size: 20)),
           ),
         ),
       );
@@ -126,50 +126,46 @@ class _HomeScreenState extends State<HomeScreen> {
           final expense = total(records, Kind.expense), income = total(records, Kind.income);
           final groups = records.isEmpty ? const <_Group>[] : _groups(records);
           final small = TextStyle(color: context.colors.muted, fontSize: 13);
+          final scaler = MediaQuery.textScalerOf(context);
           return Scaffold(
             appBar: GradientBar(
-              title: const Text('Sổ Thu Chi'),
+              title: Row(spacing: 8, children: [
+                _arrow('Tháng trước', PhosphorIconsBold.caretLeft, -1),
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    child: Block(
+                      edge: context.colors.brandEdge,
+                      onTap: _pickMonth,
+                      child: SizedBox(
+                        height: 44,
+                        child: Center(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Row(spacing: 6, children: [
+                              Text('Tháng ${_month.start.month}/${_month.start.year}',
+                                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                              const Icon(PhosphorIconsBold.caretDown, size: 14),
+                            ]),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                _arrow('Tháng sau', PhosphorIconsBold.caretRight, 1),
+              ]),
               actions: [_sortButton(), const SizedBox(width: 16)],
               bottom: PreferredSize(
-                preferredSize: Size.fromHeight(100 + MediaQuery.textScalerOf(context).scale(48)),
+                // Đo từng dòng: Android 14 phóng chữ nhỏ nhiều hơn chữ lớn.
+                preferredSize: Size.fromHeight(32 + (scaler.scale(13) + scaler.scale(18)) * 1.45),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
-                  child: Column(
-                    children: [
-                      SizedBox(
-                        height: 48,
-                        child: Row(spacing: 10, children: [
-                          _arrow('Tháng trước', PhosphorIconsBold.caretLeft, -1),
-                          Expanded(
-                            child: Semantics(
-                              button: true,
-                              child: Block(
-                                edge: context.colors.brandEdge,
-                                onTap: _pickMonth,
-                                child: Center(
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Row(spacing: 8, children: [
-                                      Text('Tháng ${_month.start.month}/${_month.start.year}',
-                                          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-                                      const Icon(PhosphorIconsBold.caretDown, size: 14),
-                                    ]),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          _arrow('Tháng sau', PhosphorIconsBold.caretRight, 1),
-                        ]),
-                      ),
-                      const SizedBox(height: 12),
-                      StatTiles({
-                        'Chi': money(expense),
-                        'Thu': money(income),
-                        'Số dư': money(income - expense),
-                      }),
-                    ],
-                  ),
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+                  child: StatTiles({
+                    'Chi': money(expense),
+                    'Thu': money(income),
+                    'Số dư': money(income - expense),
+                  }),
                 ),
               ),
             ),
@@ -177,7 +173,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ? const EmptyState('Chưa có khoản nào trong tháng này')
                 : ListView.builder(
                       key: ValueKey((_month.start, _sort)),
-                      padding: const EdgeInsets.only(top: 16, bottom: 24),
+                      padding: const EdgeInsets.only(top: 12, bottom: 24),
                       itemCount: groups.length,
                       itemBuilder: (_, i) {
                         final group = groups[i];
@@ -188,7 +184,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: Column(children: [
                             Container(
                               color: context.colors.soft,
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
                               width: double.infinity,
                               child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: 12, children: [
                                 Text(group.title, style: small),
@@ -221,7 +217,7 @@ class _MonthPickerState extends State<_MonthPicker> {
 
   @override
   Widget build(BuildContext context) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(12),
           child: Column(
             mainAxisSize: MainAxisSize.min,

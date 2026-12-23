@@ -155,7 +155,7 @@ class SoftCard extends StatelessWidget {
 
 /// Thanh đầu trang gradient, bo hai góc dưới.
 class GradientBar extends AppBar {
-  GradientBar({super.key, super.title, super.leading, super.leadingWidth, super.actions, PreferredSizeWidget? bottom})
+  GradientBar({super.key, super.title, super.toolbarHeight, super.leading, super.leadingWidth, super.actions, PreferredSizeWidget? bottom})
       : super(
           bottom: bottom == null
               ? null

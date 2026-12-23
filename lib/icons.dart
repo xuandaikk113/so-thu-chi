@@ -3,7 +3,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import 'models.dart';
 
-typedef _P = PhosphorIconsRegular;
+typedef _P = PhosphorIconsBold;
 
 /// Khóa được lưu trong cơ sở dữ liệu và file sao lưu: không đổi tên.
 const Map<String, Map<String, IconData>> iconGroups = {
@@ -58,11 +58,42 @@ const Map<String, Map<String, IconData>> iconGroups = {
 final _all = {for (final g in iconGroups.values) ...g};
 IconData iconFor(String name) => _all[name] ?? _P.dotsThree;
 
-/// 8 màu đầu là bộ đã kiểm tra cho người mù màu; giữ nguyên thứ tự.
+/// Nền icon: từ màu của danh mục, góc sáng ngả ấm, góc tối ngả lạnh.
+/// Màu nhạt được làm đậm vừa đủ để nét trắng ở giữa đạt tương phản 3:1.
+LinearGradient categoryGradient(Color color) {
+  var c = HSLColor.fromColor(color);
+  // Vàng (60°) là sắc sáng nhất: xoay về phía nó thì tươi lên, xoay ngược lại thì sâu hơn.
+  final toYellow = ((60 - c.hue + 540) % 360 - 180).clamp(-16.0, 16.0);
+  while (1.05 / (c.toColor().computeLuminance() + 0.05) < 3) {
+    // Vừa đậm vừa xoay sắc, để vàng thành cam thay vì nâu xỉn.
+    c = c.withLightness(c.lightness - 0.01).withHue((c.hue - toYellow.sign) % 360);
+  }
+  Color shift(double hue, double light) =>
+      c.withHue((c.hue + hue) % 360).withLightness((c.lightness + light).clamp(0.0, 1.0)).toColor();
+  return LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [shift(toYellow, 0.12), c.toColor(), shift(-toYellow * 0.6, -0.07)]);
+}
+
+/// Danh mục có sẵn trỏ vào đây theo vị trí: giữ nguyên thứ tự, màu mới thêm vào cuối.
+/// 8 màu đầu là bộ đã kiểm tra cho người mù màu.
 const palette = [
   0xFFF47230, 0xFF257DE0, 0xFF00B894, 0xFFF2A600, 0xFFEE7FAC, 0xFF008A17, 0xFF6A4CE2, 0xFFEC4647, //
-  0xFF8D6E63, 0xFF0097A7, 0xFFAB47BC, 0xFF5C6BC0, 0xFF7CB342, 0xFFC2185B, 0xFF29B6F6, 0xFF78909C,
+  0xFF9A5B3C, 0xFF06B6D4, 0xFFA855F7, 0xFF6366F1, 0xFF84CC16, 0xFFE11D74, 0xFF0EA5E9, 0xFF64748B, //
+  0xFFDC2626, 0xFFFB7185, 0xFFFB923C, 0xFFEAB308, 0xFFB45309, 0xFF65A30D, 0xFF22C55E, 0xFF047857, //
+  0xFF14B8A6, 0xFF0369A1, 0xFF1E40AF, 0xFF4338CA, 0xFF8B5CF6, 0xFFD946EF, 0xFF9D174D, 0xFF334155,
 ];
+
+/// Thứ tự trên bảng chọn: theo dải cầu vồng, xám ở cuối.
+final paletteByHue = [...palette]..sort((a, b) {
+  double key(int c) {
+      final hsl = HSLColor.fromColor(Color(c));
+      return hsl.saturation < 0.3 ? 360 + hsl.lightness : hsl.hue;
+    }
+
+    return key(a).compareTo(key(b));
+  });
 
 const _expense = [
   ('Ăn uống', 'forkKnife', 0), ('Cà phê', 'coffee', 8), ('Đi chợ', 'basket', 5), ('Mua sắm', 'shoppingCart', 4), //

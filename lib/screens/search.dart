@@ -76,12 +76,8 @@ class _SearchScreenState extends State<SearchScreen> {
           int total(Kind k) => sumOf(found.where((r) => _store.categories[r.categoryId]!.kind == k));
           return Scaffold(
             appBar: GradientBar(
-              title: const Text('Tìm kiếm'),
-              bottom: PreferredSize(
-                preferredSize: const Size.fromHeight(66),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
-                  child: TextField(
+              toolbarHeight: 64,
+              title: TextField(
                     controller: _text,
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
@@ -97,12 +93,12 @@ class _SearchScreenState extends State<SearchScreen> {
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
                     ),
                   ),
-                ),
-              ),
             ),
-            body: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+            // Bộ lọc cuộn đi cùng kết quả, để màn thấp hoặc đang mở bàn phím không bị tràn.
+            body: CustomScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              slivers: [
+                SliverToBoxAdapter(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                   child: Segments<Kind?>(
@@ -154,26 +150,20 @@ class _SearchScreenState extends State<SearchScreen> {
                       'Tổng thu': money(total(Kind.income)),
                     }),
                   ),
-                Expanded(
-                  child: found.isEmpty
-                      ? const EmptyState('Không tìm thấy khoản nào')
-                      : CustomScrollView(
-                          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                          slivers: [
-                            SliverPadding(
-                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                              sliver: DecoratedSliver(
-                                decoration: cardDecoration(context),
-                                sliver: SliverList.builder(
-                                  itemCount: found.length,
-                                  itemBuilder: (_, i) =>
-                                      Rise(order: i, child: RecordTile(found[i], _store, showDate: true)),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                ),
+                ])),
+                if (found.isEmpty)
+                  const SliverFillRemaining(hasScrollBody: false, child: EmptyState('Không tìm thấy khoản nào'))
+                else
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                    sliver: DecoratedSliver(
+                      decoration: cardDecoration(context),
+                      sliver: SliverList.builder(
+                        itemCount: found.length,
+                        itemBuilder: (_, i) => Rise(order: i, child: RecordTile(found[i], _store, showDate: true)),
+                      ),
+                    ),
+                  ),
               ],
             ),
           );
@@ -219,7 +209,7 @@ class _CategoryPickerState extends State<_CategoryPicker> {
                           child: Text(kindLabels[k]!, style: const TextStyle(fontWeight: FontWeight.w700))),
                     ),
                     SliverGrid(
-                      gridDelegate: categoryGrid,
+                      gridDelegate: categoryGrid(context),
                       delegate: SliverChildListDelegate([
                         for (final c in widget.store.categoriesOf(k, includeHidden: true))
                           CategoryCell(c,

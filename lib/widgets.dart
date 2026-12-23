@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -10,7 +12,7 @@ import 'store.dart';
 import 'text.dart';
 import 'theme.dart';
 
-/// Icon danh mục: khối mặt phẳng theo màu của danh mục, nổi lên nhờ cạnh dày bên dưới.
+/// Icon danh mục: khối chuyển màu theo màu của danh mục, nổi lên nhờ cạnh dày bên dưới.
 class CategoryIcon extends StatelessWidget {
   const CategoryIcon(this.category, {super.key, this.size = 44, this.selected = false});
 
@@ -20,7 +22,7 @@ class CategoryIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Color(category.color);
+    final gradient = categoryGradient(Color(category.color));
     final depth = size * 0.09;
     return AnimatedScale(
       scale: selected ? 1.08 : 1,
@@ -32,7 +34,8 @@ class CategoryIcon extends StatelessWidget {
         height: size - depth,
         margin: EdgeInsets.only(bottom: depth),
         decoration: BoxDecoration(
-          color: color,
+          gradient: gradient,
+          border: Border.all(color: const Color(0x40FFFFFF), width: size * 0.03), // mép sáng như nút khối
           borderRadius: BorderRadius.circular(size * 0.3),
           boxShadow: [
             // Viền của ô đang chọn: một vòng cam rồi một vòng nền, không làm đổi kích thước.
@@ -44,10 +47,10 @@ class CategoryIcon extends StatelessWidget {
                 color: selected ? context.scheme.surface : Colors.transparent,
                 offset: Offset(0, depth / 2),
                 spreadRadius: selected ? 2 + depth / 2 : 0),
-            BoxShadow(color: Color.lerp(color, Colors.black, 0.35)!, offset: Offset(0, depth)),
+            BoxShadow(color: Color.lerp(gradient.colors.last, Colors.black, 0.3)!, offset: Offset(0, depth)),
           ],
         ),
-        child: Icon(iconFor(category.icon), size: size * 0.55, color: readableOn(color)),
+        child: Icon(iconFor(category.icon), size: size * 0.55, color: Colors.white),
       ),
     );
   }
@@ -89,7 +92,23 @@ class CategoryCell extends StatelessWidget {
       );
 }
 
-const categoryGrid = SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4, mainAxisExtent: 92);
+/// Ô cao theo cỡ chữ của máy; màn rộng thì thêm cột.
+SliverGridDelegate categoryGrid(BuildContext context) => SliverGridDelegateWithFixedCrossAxisCount(
+    crossAxisCount: math.max(4, MediaQuery.sizeOf(context).width ~/ 110),
+    mainAxisExtent: 76 + MediaQuery.textScalerOf(context).scale(12) * 1.3);
+
+/// Số tiền ở cuối dòng: dài quá thì thu nhỏ, không lấn hết chỗ của tên.
+class TrailingMoney extends StatelessWidget {
+  const TrailingMoney(this.text, {super.key, required this.style});
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.36),
+        child: FittedBox(fit: BoxFit.scaleDown, child: Text(text, style: style)),
+      );
+}
 
 /// Một khoản thu chi: chạm để sửa, vuốt trái để xóa.
 class RecordTile extends StatelessWidget {
@@ -141,7 +160,7 @@ class RecordTile extends StatelessWidget {
           leading: CategoryIcon(c),
           title: Text(hasNote ? record.note : c.name, maxLines: 2, overflow: TextOverflow.ellipsis),
           subtitle: sub.isEmpty ? null : Text(sub, style: TextStyle(color: context.colors.muted)),
-          trailing: Text('${income ? '+' : '-'}${money(record.amount)}',
+          trailing: TrailingMoney('${income ? '+' : '-'}${money(record.amount)}',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: income ? context.colors.income : context.scheme.onSurface)),
           onTap: () => openEdit(context, store, record),
         ),
@@ -264,7 +283,7 @@ class Stat extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: const TextStyle(fontSize: 13))),
+            FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: const TextStyle(fontSize: 13))),
             // Số mới cuộn lên thay số cũ.
             ClipRect(
               child: AnimatedSwitcher(
@@ -281,7 +300,7 @@ class Stat extends StatelessWidget {
                 child: FittedBox(
                   key: ValueKey(value),
                   fit: BoxFit.scaleDown,
-                  child: Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                  child: Text(value, maxLines: 1, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
                 ),
               ),
             ),
@@ -296,14 +315,17 @@ class StatTiles extends StatelessWidget {
   final Map<String, String> items;
 
   @override
-  Widget build(BuildContext context) => Row(
+  // Cao bằng nhau kể cả khi có số dài phải thu nhỏ.
+  Widget build(BuildContext context) => IntrinsicHeight(
+          child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
         children: [
           for (final e in items.entries)
             Expanded(
               child: Container(
                 margin: const EdgeInsets.only(bottom: 4),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
                   color: context.colors.card,
                   borderRadius: BorderRadius.circular(14),
@@ -316,7 +338,7 @@ class StatTiles extends StatelessWidget {
               ),
             ),
         ],
-      );
+      ));
 }
 
 Future<bool> confirm(BuildContext context, {required String title, required String body, required String action}) async =>
