@@ -6,11 +6,11 @@ Phiên bản 1.3.0
 • Mới: dùng app bằng tiếng Việt hoặc tiếng Anh. Nếu app hiện tiếng Anh, vào Settings → Language để chọn tiếng Việt
 • Chuyển giữa các trang mượt hơn
 </vi>
-<en>
+<en-US>
 Version 1.3.0
 
 • New: Report in the Stats tab, a quick look at expense, income and balance for every month and year
 • Tap a month to see its details
 • New: use the app in English or Vietnamese. Change it in Settings → Language
 • Smoother switching between pages
-</en>
+</en-US>
