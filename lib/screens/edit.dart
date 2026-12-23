@@ -35,6 +35,10 @@ class _EditScreenState extends State<EditScreen> {
   DateTime get _date => _picked ?? clock();
   bool _saving = false;
 
+  // Gợi ý phải xét mọi khoản, mà màn hình dựng lại ở từng khung hình khi bàn phím trượt: chỉ tính lại khi có gì đổi.
+  (List<Record>, Kind, String, int?)? _suggestedFor;
+  List<Suggestion> _suggestions = const [];
+
   AppStore get _store => widget.store;
 
   @override
@@ -118,10 +122,15 @@ class _EditScreenState extends State<EditScreen> {
     if (original != null && original.hidden && original.kind == _kind) shown.insert(0, original);
     // Dựa vào bàn phím thật thay vì focus: nút Back đóng bàn phím mà vẫn giữ focus.
     final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
-    final suggestions = suggest(_store.records, _store.categories,
-        kind: _kind, text: _note.text, categoryId: _categoryId, now: clock());
-    // Ghi chú đã trùng gợi ý duy nhất thì không cần gợi ý nữa.
-    if (suggestions.length == 1 && suggestions.single.note == _note.text) suggestions.clear();
+    final wanted = (_store.records, _kind, _note.text, _categoryId);
+    if (wanted != _suggestedFor) {
+      _suggestedFor = wanted;
+      _suggestions = suggest(_store.records, _store.categories,
+          kind: _kind, text: _note.text, categoryId: _categoryId, now: clock());
+      // Ghi chú đã trùng gợi ý duy nhất thì không cần gợi ý nữa.
+      if (_suggestions.length == 1 && _suggestions.single.note == _note.text) _suggestions = const [];
+    }
+    final suggestions = _suggestions;
 
     return Scaffold(
       appBar: GradientBar(

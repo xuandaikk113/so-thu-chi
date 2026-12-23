@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -367,6 +368,58 @@ Future<bool> guard(ScaffoldMessengerState messenger, Future<void> Function() wor
   } catch (e) {
     messenger.showSnackBar(SnackBar(content: Text(tr('Could not save: $e', 'Không lưu được: $e'))));
     return false;
+  }
+}
+
+/// Dựng lại khi [store] đổi. Đang bị che (tab ẩn, dưới trang khác) thì đợi tới lúc hiện ra mới dựng.
+class StoreBuilder extends StatefulWidget {
+  const StoreBuilder({super.key, required this.store, required this.builder});
+  final AppStore store;
+  final WidgetBuilder builder;
+
+  @override
+  State<StoreBuilder> createState() => _StoreBuilderState();
+}
+
+class _StoreBuilderState extends State<StoreBuilder> {
+  late final ValueListenable<bool> _visible;
+  bool _stale = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _visible = TickerMode.getNotifier(context)..addListener(_refresh);
+    widget.store.addListener(_changed);
+  }
+
+  @override
+  void didUpdateWidget(StoreBuilder old) {
+    super.didUpdateWidget(old);
+    if (old.store == widget.store) return;
+    old.store.removeListener(_changed);
+    widget.store.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    _visible.removeListener(_refresh);
+    widget.store.removeListener(_changed);
+    super.dispose();
+  }
+
+  void _changed() {
+    _stale = true;
+    _refresh();
+  }
+
+  void _refresh() {
+    if (_stale && _visible.value) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _stale = false;
+    return widget.builder(context);
   }
 }
 

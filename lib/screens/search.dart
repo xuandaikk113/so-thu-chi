@@ -57,9 +57,9 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-        listenable: _store,
-        builder: (context, _) {
+  Widget build(BuildContext context) => StoreBuilder(
+        store: _store,
+        builder: (context) {
           // Danh mục có thể đã bị xóa hoặc thay bởi khôi phục dữ liệu.
           final ids = _categoryIds.where(_store.categories.containsKey).toSet();
           final range = _range;

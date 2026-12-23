@@ -17,7 +17,7 @@ void main() {
       rec('Phở', 1, 45000, '2026-12-20'),
       rec('Lương tháng 12', 3, 9000000, '2026-12-20'),
       rec('Đồ linh tinh', 4, 1000, '2026-11-30'),
-    ];
+    ]..sort(newestFirst);
     List<String> notes(SearchFilter f) => search(data, cats, f).map((r) => r.note).toList();
 
     test('nội dung và danh mục, không dấu, mọi từ phải khớp', () {

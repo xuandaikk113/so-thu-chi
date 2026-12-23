@@ -23,9 +23,9 @@ class RecordsScreen extends StatelessWidget {
   final int? categoryId;
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-        listenable: store,
-        builder: (context, _) {
+  Widget build(BuildContext context) => StoreBuilder(
+        store: store,
+        builder: (context) {
           final list = within(store.records, period)
               .where((r) =>
                   store.categories[r.categoryId]!.kind == kind && (categoryId == null || r.categoryId == categoryId))
@@ -49,11 +49,18 @@ class RecordsScreen extends StatelessWidget {
                 Expanded(
                   child: list.isEmpty
                       ? EmptyState(tr('No entries left', 'Không còn khoản nào'))
-                      : SingleChildScrollView(
-                          padding: const EdgeInsets.only(bottom: 24),
-                          child: SoftCard(
-                              child: Column(children: [for (final r in list) RecordTile(r, store, showDate: true)])),
-                        ),
+                      : CustomScrollView(slivers: [
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 38),
+                            sliver: DecoratedSliver(
+                              decoration: cardDecoration(context),
+                              sliver: SliverList.builder(
+                                itemCount: list.length,
+                                itemBuilder: (_, i) => RecordTile(list[i], store, showDate: true),
+                              ),
+                            ),
+                          ),
+                        ]),
                 ),
               ],
             ),

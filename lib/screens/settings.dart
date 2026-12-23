@@ -97,9 +97,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: GradientBar(title: Text(tr('Settings', 'Cài đặt'))),
-        body: ListenableBuilder(
-          listenable: _store,
-          builder: (context, _) {
+        body: StoreBuilder(
+          store: _store,
+          builder: (context) {
             final last = lastBackup(_store), error = _store.setting('backup_error') ?? '';
             final on = backupEnabled(_store);
             return ListView(

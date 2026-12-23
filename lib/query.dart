@@ -11,6 +11,7 @@ class SearchFilter {
   final String? to;
 }
 
+/// Giữ thứ tự của [records]; kho dữ liệu đã xếp mới nhất trước.
 List<Record> search(List<Record> records, Map<int, Category> categories, SearchFilter f) {
   return records.where((r) {
     final c = categories[r.categoryId]!;
@@ -19,8 +20,7 @@ List<Record> search(List<Record> records, Map<int, Category> categories, SearchF
     if (f.from != null && r.date.compareTo(f.from!) < 0) return false;
     if (f.to != null && r.date.compareTo(f.to!) > 0) return false;
     return matchesWords('${r.note} ${c.label}', f.text);
-  }).toList()
-    ..sort(newestFirst);
+  }).toList();
 }
 
 class Suggestion {
@@ -43,7 +43,7 @@ List<Suggestion> suggest(
   final groups = <(String, int), ({Record latest, int uses})>{};
   for (final r in records) {
     final c = categories[r.categoryId]!;
-    final note = fold(r.note).trim();
+    final note = folded(r.note).text.trim();
     if (note.isEmpty || c.kind != kind || c.hidden) continue;
     if (q.isEmpty ? c.id != categoryId : !matchesWords(note, q)) continue;
     final old = groups[(note, c.id)];

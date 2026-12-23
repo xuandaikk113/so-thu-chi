@@ -64,9 +64,9 @@ class _StatsScreenState extends State<StatsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-        listenable: widget.store,
-        builder: (context, _) {
+  Widget build(BuildContext context) => StoreBuilder(
+        store: widget.store,
+        builder: (context) {
           final segments = Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
             child: Segments(

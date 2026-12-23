@@ -70,15 +70,22 @@ String shortDate(DateTime d) => '${_two(d.day)}/${_two(d.month)}';
 String fullDate(DateTime d) => '${shortDate(d)}/${d.year}';
 String dayLabel(DateTime d) => '${(english ? _weekdaysEn : _weekdaysVi)[d.weekday - 1]}, ${fullDate(d)}';
 
-List<String> _words(String s) => fold(s).split(RegExp('[^a-z0-9]+')).where((w) => w.isNotEmpty).toList();
+final _notWord = RegExp('[^a-z0-9]+');
+final _folded = <String, ({String text, List<String> words})>{};
+
+/// [fold] và tách từ, nhớ lại kết quả: mỗi chữ gõ vào phải so với mọi khoản trong sổ.
+({String text, List<String> words}) folded(String s) => _folded[s] ??= () {
+      final text = fold(s);
+      return (text: text, words: text.split(_notWord).where((w) => w.isNotEmpty).toList());
+    }();
 
 /// Mọi từ trong [query] phải là phần đầu của một từ trong [text].
 /// Khớp giữa từ thì "an uong" sẽ ra cả "Lương tháng".
 bool matchesWords(String text, String query) {
-  final wanted = _words(query);
+  final wanted = folded(query).words;
   // Từ khóa chỉ có ký hiệu hoặc emoji: so nguyên chuỗi, nếu không sẽ khớp tất cả.
-  if (wanted.isEmpty) return fold(text).contains(fold(query).trim());
-  final words = _words(text);
+  if (wanted.isEmpty) return folded(text).text.contains(folded(query).text.trim());
+  final words = folded(text).words;
   return wanted.every((q) => words.any((w) => w.startsWith(q)));
 }
 

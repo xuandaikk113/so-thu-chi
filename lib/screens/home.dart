@@ -121,12 +121,12 @@ class _HomeScreenState extends State<HomeScreen> {
       );
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-        listenable: widget.store,
-        builder: (context, _) {
+  Widget build(BuildContext context) => StoreBuilder(
+        store: widget.store,
+        builder: (context) {
           final store = widget.store;
           int total(Iterable<Record> l, Kind k) => sumOf(l.where((r) => store.categories[r.categoryId]!.kind == k));
-          final records = store.records.where((r) => _month.contains(r.date)).toList();
+          final records = within(store.records, _month);
           final expense = total(records, Kind.expense), income = total(records, Kind.income);
           final groups = records.isEmpty ? const <_Group>[] : _groups(records);
           final small = TextStyle(color: context.colors.muted, fontSize: 13);
