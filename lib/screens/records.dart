@@ -9,8 +9,8 @@ import '../widgets.dart';
 
 String periodLabel(Period p) => switch (p.type) {
       PeriodType.day => dayLabel(p.start),
-      PeriodType.month => 'Tháng ${p.start.month}/${p.start.year}',
-      PeriodType.year => 'Năm ${p.start.year}',
+      PeriodType.month => monthLabel(p.start),
+      PeriodType.year => tr('${p.start.year}', 'Năm ${p.start.year}'),
       _ => '${fullDate(p.start)} – ${fullDate(p.end)}',
     };
 
@@ -33,22 +33,22 @@ class RecordsScreen extends StatelessWidget {
           return Scaffold(
             appBar: GradientBar(
                 title: Text(categoryId == null
-                    ? 'Khoản ${kindLabels[kind]!.toLowerCase()}'
-                    : store.categories[categoryId]?.name ?? '')),
+                    ? tr(kindLabels[kind]!, 'Khoản ${kindLabels[kind]!.toLowerCase()}')
+                    : store.categories[categoryId]?.label ?? '')),
             body: Column(
               children: [
                 SoftCard(
                   margin: const EdgeInsets.fromLTRB(16, 16, 16, 14),
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   child: Row(children: [
-                    Stat(periodLabel(period), '${list.length} khoản'),
+                    Stat(periodLabel(period), entries(list.length)),
                     const SizedBox(width: 12),
-                    Stat('Tổng', money(sumOf(list))),
+                    Stat(tr('Total', 'Tổng'), money(sumOf(list))),
                   ]),
                 ),
                 Expanded(
                   child: list.isEmpty
-                      ? const EmptyState('Không còn khoản nào')
+                      ? EmptyState(tr('No entries left', 'Không còn khoản nào'))
                       : SingleChildScrollView(
                           padding: const EdgeInsets.only(bottom: 24),
                           child: SoftCard(

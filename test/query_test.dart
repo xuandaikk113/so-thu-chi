@@ -1,10 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:so_thu_chi/models.dart';
 import 'package:so_thu_chi/query.dart';
+import 'package:so_thu_chi/text.dart';
 
 import 'fixtures.dart';
 
 void main() {
+  english = false;
+
   final now = DateTime(2026, 12, 22);
 
   group('search', () {

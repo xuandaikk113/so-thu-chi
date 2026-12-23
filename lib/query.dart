@@ -18,7 +18,7 @@ List<Record> search(List<Record> records, Map<int, Category> categories, SearchF
     if (f.categoryIds.isNotEmpty && !f.categoryIds.contains(c.id)) return false;
     if (f.from != null && r.date.compareTo(f.from!) < 0) return false;
     if (f.to != null && r.date.compareTo(f.to!) > 0) return false;
-    return matchesWords('${r.note} ${c.name}', f.text);
+    return matchesWords('${r.note} ${c.label}', f.text);
   }).toList()
     ..sort(newestFirst);
 }

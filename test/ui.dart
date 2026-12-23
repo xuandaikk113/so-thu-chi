@@ -13,6 +13,7 @@ void useStore() {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfiNoIsolate;
     store = await AppStore.open(inMemoryDatabasePath);
+    await store.setSetting('language', 'vi'); // các test tìm theo chữ tiếng Việt
   });
   tearDown(() => store.close());
 }

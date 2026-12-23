@@ -12,12 +12,12 @@ import '../widgets.dart';
 import 'analysis.dart';
 import 'records.dart';
 
-const _typeLabels = {
-  PeriodType.day: 'Ngày',
-  PeriodType.week: 'Tuần',
-  PeriodType.month: 'Tháng',
-  PeriodType.year: 'Năm',
-  PeriodType.custom: 'Tùy chọn',
+Map<PeriodType, String> get _typeLabels => {
+  PeriodType.day: tr('Day', 'Ngày'),
+  PeriodType.week: tr('Week', 'Tuần'),
+  PeriodType.month: tr('Month', 'Tháng'),
+  PeriodType.year: tr('Year', 'Năm'),
+  PeriodType.custom: tr('Custom', 'Tùy chọn'),
 };
 
 class StatsScreen extends StatefulWidget {
@@ -64,7 +64,8 @@ class _StatsScreenState extends State<StatsScreen> {
         listenable: widget.store,
         builder: (context, _) {
           final records = _in(_period);
-          final empty = 'Không có khoản ${kindLabels[_kind]!.toLowerCase()} nào trong kỳ này';
+          final empty = tr('No ${kindLabels[_kind]!.toLowerCase()} in this period',
+              'Không có khoản ${kindLabels[_kind]!.toLowerCase()} nào trong kỳ này');
           final content = _analysis
               ? AnalysisView(store: widget.store, kind: _kind, period: _period, empty: empty)
               : records.isEmpty
@@ -74,7 +75,7 @@ class _StatsScreenState extends State<StatsScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
               child: Segments(
-                  items: const {false: 'Tổng quan', true: 'Phân tích'},
+                  items: {false: tr('Overview', 'Tổng quan'), true: tr('Analysis', 'Phân tích')},
                   value: _analysis,
                   onChanged: (v) => _go(() => _analysis = v, v ? 1 : -1)),
             ),
@@ -95,7 +96,7 @@ class _StatsScreenState extends State<StatsScreen> {
             Row(
               children: [
                 IconButton(
-                    tooltip: 'Kỳ trước',
+                    tooltip: tr('Previous period', 'Kỳ trước'),
                     onPressed: () => _show(_period.shift(-1)),
                     icon: const Icon(PhosphorIconsRegular.caretLeft)),
                 Expanded(
@@ -106,7 +107,7 @@ class _StatsScreenState extends State<StatsScreen> {
                   ),
                 ),
                 IconButton(
-                    tooltip: 'Kỳ sau',
+                    tooltip: tr('Next period', 'Kỳ sau'),
                     onPressed: () => _show(_period.shift(1)),
                     icon: const Icon(PhosphorIconsRegular.caretRight)),
               ],
@@ -146,19 +147,19 @@ class _StatsScreenState extends State<StatsScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: StatTiles({
-            _kind == Kind.expense ? 'Tổng chi' : 'Tổng thu': money(total),
-            'Trung bình/ngày': money(averagePerDay(total, _period, now)),
-            ongoing(_period, now) ? 'So với cùng kỳ' : 'So với kỳ trước':
+            _kind == Kind.expense ? tr('Total expense', 'Tổng chi') : tr('Total income', 'Tổng thu'): money(total),
+            tr('Average/day', 'Trung bình/ngày'): money(averagePerDay(total, _period, now)),
+            ongoing(_period, now) ? tr('Vs last period', 'So với cùng kỳ') : tr('Vs last period', 'So với kỳ trước'):
                 change == null ? '—' : '${change > 0 ? '+' : ''}${change.round()}%',
           }),
         ),
         if (bars.isNotEmpty) ChartCard(
               order: 1,
-              title: 'Theo thời gian',
+              title: tr('Over time', 'Theo thời gian'),
               child: SizedBox(height: 190, child: Grow(builder: (_, t) => _bars(bars, t)))),
         ChartCard(
           order: 2,
-          title: 'Theo danh mục',
+          title: tr('By category', 'Theo danh mục'),
           child: Column(children: [
             SizedBox(height: 240, child: Grow(builder: (_, t) => _pie(ranks, total, t))),
             const SizedBox(height: 8),
@@ -224,7 +225,7 @@ class _StatsScreenState extends State<StatsScreen> {
               getTooltipColor: (_) => Colors.black87,
               getTooltipItem: (g, _, _, _) {
                 final b = bars[g.x];
-                final when = monthly ? 'Tháng ${b.start.month}/${b.start.year}' : dayLabel(b.start);
+                final when = monthly ? monthLabel(b.start) : dayLabel(b.start);
                 return BarTooltipItem('$when\n${money(b.total)}', const TextStyle(color: Colors.white, fontSize: 12));
               },
             ),
@@ -275,7 +276,7 @@ class _StatsScreenState extends State<StatsScreen> {
                 ),
               ),
             if (ranks.length > shown.length)
-              slice(rest, context.colors.line, const Text('Còn lại', style: TextStyle(fontSize: 11))),
+              slice(rest, context.colors.line, Text(tr('Rest', 'Còn lại'), style: const TextStyle(fontSize: 11))),
             // Phần chưa quét tới.
             if (t < 1) PieChartSectionData(value: 1 - t, color: Colors.transparent, radius: 42, showTitle: false),
           ],
@@ -297,7 +298,7 @@ class _StatsScreenState extends State<StatsScreen> {
       contentPadding: EdgeInsets.zero,
       leading: CategoryIcon(c),
       title: Row(children: [
-        Expanded(child: Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
+        Expanded(child: Text(c.label, maxLines: 1, overflow: TextOverflow.ellipsis)),
         TrailingMoney(money(r.total), style: const TextStyle(fontWeight: FontWeight.w600)),
       ]),
       subtitle: Padding(

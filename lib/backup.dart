@@ -20,8 +20,8 @@ String encodeBackup(AppStore s) => jsonEncode({
 ({List<Category> categories, List<Record> records}) decodeBackup(String text) {
   try {
     final m = jsonDecode(text) as Map<String, dynamic>;
-    if (m['app'] != 'so-thu-chi') throw const FormatException('Đây không phải file sao lưu của Sổ Thu Chi');
-    if (m['version'] != 1) throw const FormatException('File sao lưu thuộc phiên bản khác');
+    if (m['app'] != 'so-thu-chi') throw FormatException(tr('This is not a Sổ Thu Chi backup file', 'Đây không phải file sao lưu của Sổ Thu Chi'));
+    if (m['version'] != 1) throw FormatException(tr('This backup file is from a different version', 'File sao lưu thuộc phiên bản khác'));
     final categories = [for (final c in m['categories'] as List) Category.fromMap(c as Map<String, dynamic>)];
     final records = [for (final r in m['records'] as List) Record.fromMap(r as Map<String, dynamic>)];
     final ids = {for (final c in categories) c.id};
@@ -35,14 +35,14 @@ String encodeBackup(AppStore s) => jsonEncode({
             r.amount > 0 &&
             r.amount <= maxAmount &&
             isoDate(DateTime.parse(r.date)) == r.date);
-    if (!ok) throw const FormatException('File sao lưu bị hỏng');
+    if (!ok) throw FormatException(tr('The backup file is damaged', 'File sao lưu bị hỏng'));
     return (categories: categories, records: records);
   } on FormatException catch (e) {
-    throw FormatException(e.source == null ? e.message : 'File sao lưu bị hỏng');
+    throw FormatException(e.source == null ? e.message : tr('The backup file is damaged', 'File sao lưu bị hỏng'));
   } on TypeError {
-    throw const FormatException('File sao lưu bị hỏng');
+    throw FormatException(tr('The backup file is damaged', 'File sao lưu bị hỏng'));
   } on ArgumentError {
-    throw const FormatException('File sao lưu bị hỏng');
+    throw FormatException(tr('The backup file is damaged', 'File sao lưu bị hỏng'));
   }
 }
 

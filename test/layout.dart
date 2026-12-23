@@ -25,7 +25,7 @@ const _screens = {
   'máy tính bảng ngang': Size(1280, 800),
 };
 
-void main() {
+void layoutTests(String language) {
   useStore();
 
   setUpAll(() async {
@@ -40,7 +40,7 @@ void main() {
 
   for (final MapEntry(key: name, value: size) in _screens.entries) {
     for (final scale in [1.0, 1.3, 2.0]) {
-      testWidgets('không vỡ: $name ${size.width.toInt()}x${size.height.toInt()}, cỡ chữ $scale', (t) async {
+      testWidgets('$language, không vỡ: $name ${size.width.toInt()}x${size.height.toInt()}, cỡ chữ $scale', (t) async {
         t.view.devicePixelRatio = 1;
         t.view.physicalSize = size;
         // Thanh trạng thái có camera và thanh điều hướng 3 nút.
@@ -51,6 +51,7 @@ void main() {
 
         final now = DateTime.now(), today = isoDate(now);
         await t.runAsync(() async {
+          await store.setSetting('language', language);
           await store.setSetting('backup_enabled', '0');
           await store.saveCategory(cat('Cà phê').copyWith(name: 'Tên danh mục dài đủ 30 ký tự ạ'));
           final cats = [cat('Tên danh mục dài đủ 30 ký tự ạ'), cat('Lương'), cat('Ăn uống')];
@@ -90,23 +91,23 @@ void main() {
         }
 
         await open(AppShell(key: UniqueKey(), store: store));
-        await tap(t, find.byTooltip('Sắp xếp'));
-        await reach(find.textContaining('cao → thấp'));
-        await tap(t, find.text('Tháng ${now.month}/${now.year}'));
-        await reach(find.text('Th ${now.month}'));
+        await tap(t, find.byTooltip(tr('Sort', 'Sắp xếp')));
+        await reach(find.textContaining(tr('high → low', 'cao → thấp')));
+        await tap(t, find.text(monthLabel(now)));
+        await reach(find.text(monthShort(now.month)));
         await scroll();
-        for (final tab in ['Thống kê', 'Tìm kiếm', 'Cài đặt']) {
+        for (final tab in [tr('Stats', 'Thống kê'), tr('Search', 'Tìm kiếm'), tr('Settings', 'Cài đặt')]) {
           await tap(t, find.text(tab).last);
-          if (tab == 'Thống kê') {
+          if (tab == tr('Stats', 'Thống kê')) {
             await scroll();
-            await reach(find.text('Phân tích'));
+            await reach(find.text(tr('Analysis', 'Phân tích')));
           }
           await scroll();
         }
 
         await open(EditScreen(key: UniqueKey(), store: store));
         // Luôn còn thấy ít nhất một hàng danh mục.
-        expect(find.text('Ăn uống').hitTestable(), findsOneWidget);
+        expect(find.text(cat('Ăn uống').label).hitTestable(), findsOneWidget);
         await open(EditScreen(key: UniqueKey(), store: store, record: store.records.first));
         t.view.viewInsets = FakeViewPadding(bottom: size.height * 0.4);
         await t.pumpAndSettle();

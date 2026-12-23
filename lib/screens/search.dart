@@ -81,7 +81,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     controller: _text,
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
-                      hintText: 'Nội dung hoặc danh mục…',
+                      hintText: tr('Note or category…', 'Nội dung hoặc danh mục…'),
                       isDense: true,
                       filled: true,
                       fillColor: context.colors.card,
@@ -89,7 +89,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       suffixIcon: _text.text.isEmpty
                           ? null
                           : IconButton(
-                              tooltip: 'Xóa từ khóa', onPressed: _text.clear, icon: const Icon(PhosphorIconsRegular.x)),
+                              tooltip: tr('Clear search', 'Xóa từ khóa'), onPressed: _text.clear, icon: const Icon(PhosphorIconsRegular.x)),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
                     ),
                   ),
@@ -102,7 +102,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                   child: Segments<Kind?>(
-                    items: const {null: 'Tất cả', ...kindLabels},
+                    items: {null: tr('All', 'Tất cả'), ...kindLabels},
                     value: _kind,
                     onChanged: (k) => setState(() {
                       _kind = k;
@@ -119,23 +119,23 @@ class _SearchScreenState extends State<SearchScreen> {
                     children: [
                       ActionChip(
                         avatar: const Icon(PhosphorIconsRegular.squaresFour),
-                        label: const Text('Danh mục'),
+                        label: Text(tr('Categories', 'Danh mục')),
                         onPressed: _pickCategories,
                       ),
                       for (final id in ids)
                         InputChip(
                           avatar: CategoryIcon(_store.categories[id]!, size: 24),
-                          label: Text(_store.categories[id]!.name),
+                          label: Text(_store.categories[id]!.label),
                           onPressed: _pickCategories,
-                          deleteButtonTooltipMessage: 'Bỏ lọc',
+                          deleteButtonTooltipMessage: tr('Remove filter', 'Bỏ lọc'),
                           onDeleted: () => setState(() => _categoryIds = {...ids}..remove(id)),
                         ),
                       InputChip(
                         avatar: const Icon(PhosphorIconsRegular.calendarBlank),
                         label: Text(
-                            range == null ? 'Thời gian' : '${fullDate(range.start)} – ${fullDate(range.end)}'),
+                            range == null ? tr('Date', 'Thời gian') : '${fullDate(range.start)} – ${fullDate(range.end)}'),
                         onPressed: _pickRange,
-                        deleteButtonTooltipMessage: 'Bỏ lọc',
+                        deleteButtonTooltipMessage: tr('Remove filter', 'Bỏ lọc'),
                         onDeleted: range == null ? null : () => setState(() => _range = null),
                       ),
                     ],
@@ -145,14 +145,14 @@ class _SearchScreenState extends State<SearchScreen> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
                     child: StatTiles({
-                      'Tìm thấy': '${found.length} khoản',
-                      'Tổng chi': money(total(Kind.expense)),
-                      'Tổng thu': money(total(Kind.income)),
+                      tr('Found', 'Tìm thấy'): entries(found.length),
+                      tr('Total expense', 'Tổng chi'): money(total(Kind.expense)),
+                      tr('Total income', 'Tổng thu'): money(total(Kind.income)),
                     }),
                   ),
                 ])),
                 if (found.isEmpty)
-                  const SliverFillRemaining(hasScrollBody: false, child: EmptyState('Không tìm thấy khoản nào'))
+                  SliverFillRemaining(hasScrollBody: false, child: EmptyState(tr('No entries found', 'Không tìm thấy khoản nào')))
                 else
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
@@ -194,8 +194,8 @@ class _CategoryPickerState extends State<_CategoryPicker> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  TextButton(onPressed: () => setState(_selected.clear), child: const Text('Bỏ chọn')),
-                  FilledButton(onPressed: () => Navigator.pop(context, _selected), child: const Text('Xong')),
+                  TextButton(onPressed: () => setState(_selected.clear), child: Text(tr('Clear', 'Bỏ chọn'))),
+                  FilledButton(onPressed: () => Navigator.pop(context, _selected), child: Text(tr('Done', 'Xong'))),
                 ],
               ),
             ),

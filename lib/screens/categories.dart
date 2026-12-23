@@ -5,6 +5,7 @@ import '../blocks.dart';
 import '../icons.dart';
 import '../models.dart';
 import '../store.dart';
+import '../text.dart';
 import '../theme.dart';
 import '../widgets.dart';
 
@@ -38,7 +39,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
           final list = _dragged ?? widget.store.categoriesOf(_kind, includeHidden: true);
           return Scaffold(
             appBar: GradientBar(
-              title: const Text('Danh mục'),
+              title: Text(tr('Categories', 'Danh mục')),
               bottom: PreferredSize(
                 preferredSize: const Size.fromHeight(62),
                 child: Padding(
@@ -54,11 +55,11 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 brand: true,
                 radius: 18,
                 onTap: _open,
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
                   child: Row(mainAxisSize: MainAxisSize.min, spacing: 8, children: [
-                    Icon(PhosphorIconsBold.plus, size: 20),
-                    Text('Thêm danh mục', style: TextStyle(fontWeight: FontWeight.w700)),
+                    const Icon(PhosphorIconsBold.plus, size: 20),
+                    Text(tr('Add category', 'Thêm danh mục'), style: const TextStyle(fontWeight: FontWeight.w700)),
                   ]),
                 ),
               ),
@@ -74,13 +75,13 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 return ListTile(
                   key: ValueKey(c.id),
                   leading: Opacity(opacity: c.hidden ? 0.4 : 1, child: CategoryIcon(c)),
-                  title: Text(c.name, style: TextStyle(color: c.hidden ? context.colors.muted : null)),
-                  subtitle: c.hidden ? const Text('Đang ẩn') : null,
+                  title: Text(c.label, style: TextStyle(color: c.hidden ? context.colors.muted : null)),
+                  subtitle: c.hidden ? Text(tr('Hidden', 'Đang ẩn')) : null,
                   trailing: ReorderableDragStartListener(
                     index: i,
-                    child: const Padding(
-                      padding: EdgeInsets.all(12),
-                      child: Icon(PhosphorIconsRegular.dotsSixVertical, semanticLabel: 'Kéo để sắp xếp'),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Icon(PhosphorIconsRegular.dotsSixVertical, semanticLabel: tr('Drag to reorder', 'Kéo để sắp xếp')),
                     ),
                   ),
                   onTap: () => _open(c),
@@ -103,7 +104,7 @@ class CategoryEditScreen extends StatefulWidget {
 }
 
 class _CategoryEditScreenState extends State<CategoryEditScreen> {
-  late final _name = TextEditingController(text: widget.category?.name);
+  late final _name = TextEditingController(text: widget.category?.label);
   late String _icon = widget.category?.icon ?? 'star';
   late int _color = widget.category?.color ?? palette.first;
   String? _error;
@@ -114,8 +115,14 @@ class _CategoryEditScreenState extends State<CategoryEditScreen> {
     super.dispose();
   }
 
+  // Chưa đổi tên thì giữ tên gốc, để danh mục mặc định vẫn đổi theo ngôn ngữ.
+  String get _newName {
+    final text = _name.text.trim(), old = widget.category;
+    return text == old?.label ? old!.name : text;
+  }
+
   Category get _draft => (widget.category ?? Category(kind: widget.kind, name: '', icon: _icon, color: _color))
-      .copyWith(name: _name.text.trim(), icon: _icon, color: _color);
+      .copyWith(name: _newName, icon: _icon, color: _color);
 
   Future<void> _write(Future<void> Function() work) async {
     final navigator = Navigator.of(context);
@@ -126,18 +133,18 @@ class _CategoryEditScreenState extends State<CategoryEditScreen> {
     final c = _draft.copyWith(hidden: hidden);
     final taken = widget.store
         .categoriesOf(widget.kind, includeHidden: true)
-        .any((o) => o.id != c.id && o.name.toLowerCase() == c.name.toLowerCase());
+        .any((o) => o.id != c.id && o.label.toLowerCase() == c.label.toLowerCase());
     setState(() => _error = c.name.isEmpty
-        ? 'Nhập tên danh mục'
+        ? tr('Enter a category name', 'Nhập tên danh mục')
         : taken
-            ? 'Đã có danh mục tên này'
+            ? tr('A category with this name already exists', 'Đã có danh mục tên này')
             : null);
     if (_error == null) _write(() => widget.store.saveCategory(c));
   }
 
   Future<void> _delete() async {
     final yes = await confirm(context,
-        title: 'Xóa danh mục?', body: 'Danh mục "${widget.category!.name}" chưa có khoản nào.', action: 'Xóa');
+        title: tr('Delete category?', 'Xóa danh mục?'), body: tr('"${widget.category!.label}" has no entries.', 'Danh mục "${widget.category!.label}" chưa có khoản nào.'), action: tr('Delete', 'Xóa'));
     if (yes && mounted) await _write(() => widget.store.deleteCategory(widget.category!.id));
   }
 
@@ -146,12 +153,12 @@ class _CategoryEditScreenState extends State<CategoryEditScreen> {
     final old = widget.category;
     return Scaffold(
       appBar: GradientBar(
-        title: Text(old == null ? 'Thêm danh mục ${kindLabels[widget.kind]!.toLowerCase()}' : 'Sửa danh mục'),
+        title: Text(old == null ? tr('Add ${kindLabels[widget.kind]!.toLowerCase()} category', 'Thêm danh mục ${kindLabels[widget.kind]!.toLowerCase()}') : tr('Edit category', 'Sửa danh mục')),
         actions: [
           TextButton(
               onPressed: _save,
-              child: const Text('Lưu',
-                  style: TextStyle(color: onBrand, fontSize: 16, fontWeight: FontWeight.w700))),
+              child: Text(tr('Save', 'Lưu'),
+                  style: const TextStyle(color: onBrand, fontSize: 16, fontWeight: FontWeight.w700))),
         ],
       ),
       body: ListView(
@@ -166,7 +173,7 @@ class _CategoryEditScreenState extends State<CategoryEditScreen> {
                   controller: _name,
                   maxLength: 30,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: InputDecoration(labelText: 'Tên danh mục', errorText: _error, counterText: ''),
+                  decoration: InputDecoration(labelText: tr('Category name', 'Tên danh mục'), errorText: _error, counterText: ''),
                 ),
               ),
             ],
@@ -179,7 +186,7 @@ class _CategoryEditScreenState extends State<CategoryEditScreen> {
                 Semantics(
                   button: true,
                   selected: p == _color,
-                  label: 'Màu ${i + 1}',
+                  label: tr('Color ${i + 1}', 'Màu ${i + 1}'),
                   child: InkResponse(
                     onTap: () => setState(() => _color = p),
                     child: Padding(
@@ -203,7 +210,7 @@ class _CategoryEditScreenState extends State<CategoryEditScreen> {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => _save(hidden: !old.hidden),
-                    child: Text(old.hidden ? 'Hiện lại' : 'Ẩn'),
+                    child: Text(old.hidden ? tr('Show', 'Hiện lại') : tr('Hide', 'Ẩn')),
                   ),
                 ),
                 if (!widget.store.inUse(old.id))
@@ -211,21 +218,21 @@ class _CategoryEditScreenState extends State<CategoryEditScreen> {
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(foregroundColor: context.scheme.error),
                       onPressed: _delete,
-                      child: const Text('Xóa'),
+                      child: Text(tr('Delete', 'Xóa')),
                     ),
                   ),
               ],
             ),
             if (widget.store.inUse(old.id))
-              const Padding(
-                padding: EdgeInsets.only(top: 8),
-                child: Text('Danh mục đang có khoản thu chi nên chỉ ẩn được, không xóa được.'),
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(tr('This category has entries, so it can be hidden but not deleted.', 'Danh mục đang có khoản thu chi nên chỉ ẩn được, không xóa được.')),
               ),
           ],
           for (final g in iconGroups.entries) ...[
             Padding(
               padding: const EdgeInsets.only(top: 16, bottom: 4),
-              child: Text(g.key, style: const TextStyle(fontWeight: FontWeight.w700)),
+              child: Text(translate(g.key), style: const TextStyle(fontWeight: FontWeight.w700)),
             ),
             Wrap(
               children: [

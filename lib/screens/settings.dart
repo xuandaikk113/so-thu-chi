@@ -34,18 +34,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } on FormatException catch (e) {
       if (mounted) _say(e.message);
     } on PlatformException catch (e) {
-      if (mounted) _say('Lỗi: ${e.message}');
+      if (mounted) _say(tr('Error: ${translate('${e.message}')}', 'Lỗi: ${e.message}'));
     } catch (e) {
-      if (mounted) _say('Lỗi: $e');
+      if (mounted) _say(tr('Error: $e', 'Lỗi: $e'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
   Future<void> _backup() async {
-    if (_store.records.isEmpty) return _say('Chưa có khoản nào để sao lưu');
+    if (_store.records.isEmpty) return _say(tr('There are no entries to back up yet', 'Chưa có khoản nào để sao lưu'));
     await backupNow(_store);
-    if (mounted) _say('Đã sao lưu vào Download/SoThuChi');
+    if (mounted) _say(tr('Backed up to Download/SoThuChi', 'Đã sao lưu vào Download/SoThuChi'));
   }
 
   Future<void> _restore() async {
@@ -54,13 +54,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final data = decodeBackup(text);
     if (!mounted) return;
     final yes = await confirm(context,
-        title: 'Khôi phục dữ liệu?',
-        body: '${_store.records.length} khoản hiện có sẽ bị thay bằng ${data.records.length} khoản trong file. '
-            'Danh mục cũng được thay theo file.',
-        action: 'Khôi phục');
+        title: tr('Restore data?', 'Khôi phục dữ liệu?'),
+        body: tr(
+            'Your current data (${entries(_store.records.length)}) will be replaced by the file '
+                '(${entries(data.records.length)}). Categories will be replaced too.',
+            '${_store.records.length} khoản hiện có sẽ bị thay bằng ${data.records.length} khoản trong file. '
+                'Danh mục cũng được thay theo file.'),
+        action: tr('Restore', 'Khôi phục'));
     if (!yes) return;
     await _store.replaceAll(data.categories, data.records);
-    if (mounted) _say('Đã khôi phục ${data.records.length} khoản');
+    if (mounted) _say(tr('Restored ${entries(data.records.length)}', 'Đã khôi phục ${data.records.length} khoản'));
   }
 
   Future<void> _pickDays() async {
@@ -68,18 +71,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
     var days = await showDialog<int>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('Sao lưu tự động'),
+        title: Text(tr('Automatic backup', 'Sao lưu tự động')),
         children: [
           for (final d in const [1, 2, 3, 5, 7, 14, 30])
             ListTile(
               dense: true,
-              title: Text('Mỗi $d ngày', style: const TextStyle(fontSize: 16)),
-              trailing: d == now ? const Icon(PhosphorIconsBold.check, semanticLabel: 'Đang chọn') : null,
+              title: Text(everyDays(d), style: const TextStyle(fontSize: 16)),
+              trailing: d == now ? Icon(PhosphorIconsBold.check, semanticLabel: tr('Selected', 'Đang chọn')) : null,
               onTap: () => Navigator.pop(context, d),
             ),
           ListTile(
             dense: true,
-            title: const Text('Tự nhập…', style: TextStyle(fontSize: 16)),
+            title: Text(tr('Custom…', 'Tự nhập…'), style: const TextStyle(fontSize: 16)),
             onTap: () => Navigator.pop(context, 0),
           ),
         ],
@@ -93,7 +96,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: GradientBar(title: const Text('Cài đặt')),
+        appBar: GradientBar(title: Text(tr('Settings', 'Cài đặt'))),
         body: ListenableBuilder(
           listenable: _store,
           builder: (context, _) {
@@ -106,11 +109,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   order: 0,
                   padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 12, children: [
-                    const Text('Giao diện', style: TextStyle(fontSize: 16)),
+                    Text(tr('Appearance', 'Giao diện'), style: const TextStyle(fontSize: 16)),
                     Segments(
-                      items: const {ThemeMode.light: 'Sáng', ThemeMode.dark: 'Tối', ThemeMode.system: 'Hệ thống'},
+                      items: {
+                        ThemeMode.light: tr('Light', 'Sáng'),
+                        ThemeMode.dark: tr('Dark', 'Tối'),
+                        ThemeMode.system: tr('System', 'Hệ thống'),
+                      },
                       value: themeModeOf(_store),
                       onChanged: (m) => _run(() => _store.setSetting('theme_mode', m.name)),
+                    ),
+                    Text(tr('Language', 'Ngôn ngữ'), style: const TextStyle(fontSize: 16)),
+                    Segments(
+                      items: const {'en': 'English', 'vi': 'Tiếng Việt'},
+                      value: english ? 'en' : 'vi',
+                      onChanged: (l) => _run(() => _store.setSetting('language', l)),
                     ),
                   ]),
                 ),
@@ -118,8 +131,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   order: 1,
                   child: ListTile(
                     leading: const Icon(PhosphorIconsRegular.squaresFour),
-                    title: const Text('Danh mục'),
-                    subtitle: const Text('Thêm, sửa, đổi icon, sắp xếp'),
+                    title: Text(tr('Categories', 'Danh mục')),
+                    subtitle: Text(tr('Add, edit, change icons, reorder', 'Thêm, sửa, đổi icon, sắp xếp')),
                     trailing: const Icon(PhosphorIconsRegular.caretRight),
                     onTap: () => Navigator.of(context)
                         .push(MaterialPageRoute<void>(builder: (_) => CategoriesScreen(store: _store))),
@@ -130,38 +143,38 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   child: Column(children: [
                     SwitchListTile(
                       secondary: const Icon(PhosphorIconsRegular.clockCounterClockwise),
-                      title: const Text('Tự động sao lưu'),
-                      subtitle: const Text('Một file trong Download/SoThuChi, bản sau thay bản trước'),
+                      title: Text(tr('Automatic backup', 'Tự động sao lưu')),
+                      subtitle: Text(tr('One file in Download/SoThuChi, each backup replaces the last', 'Một file trong Download/SoThuChi, bản sau thay bản trước')),
                       value: on,
                       onChanged: (v) => _run(() => _store.setSetting('backup_enabled', v ? '1' : '0')),
                     ),
                     ListTile(
                       enabled: on,
                       leading: const Icon(PhosphorIconsRegular.calendarCheck),
-                      title: const Text('Chu kỳ'),
-                      subtitle: Text('Mỗi ${backupDays(_store)} ngày'),
+                      title: Text(tr('Frequency', 'Chu kỳ')),
+                      subtitle: Text(everyDays(backupDays(_store))),
                       onTap: () => _run(_pickDays),
                     ),
                     ListTile(
                       enabled: !_busy,
                       leading: const Icon(PhosphorIconsRegular.floppyDisk),
-                      title: const Text('Sao lưu ngay'),
+                      title: Text(tr('Back up now', 'Sao lưu ngay')),
                       subtitle: Text(last == null
-                          ? 'Chưa sao lưu lần nào'
-                          : 'Gần nhất: ${last.hour.toString().padLeft(2, '0')}:${last.minute.toString().padLeft(2, '0')} '
+                          ? tr('Never backed up', 'Chưa sao lưu lần nào')
+                          : '${tr('Last', 'Gần nhất')}: ${last.hour.toString().padLeft(2, '0')}:${last.minute.toString().padLeft(2, '0')} '
                               '${fullDate(last)}'),
                       onTap: () => _run(_backup),
                     ),
                     if (error.isNotEmpty)
                       ListTile(
                         leading: Icon(PhosphorIconsRegular.warning, color: context.scheme.error),
-                        title: Text('Lần tự động sao lưu gần nhất bị lỗi: $error',
+                        title: Text(tr('The last automatic backup failed: ${translate(error)}', 'Lần tự động sao lưu gần nhất bị lỗi: $error'),
                             style: TextStyle(color: context.scheme.error)),
                       ),
                     ListTile(
                       enabled: !_busy,
                       leading: const Icon(PhosphorIconsRegular.folderOpen),
-                      title: const Text('Khôi phục từ file'),
+                      title: Text(tr('Restore from file', 'Khôi phục từ file')),
                       onTap: () => _run(() => exclusive(_restore)),
                     ),
                   ]),
@@ -169,7 +182,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: Text(
-                    'File sao lưu nằm trên chính điện thoại này. Thỉnh thoảng hãy chép sang nơi khác để phòng mất máy.',
+                    tr('The backup file is stored on this phone. Copy it somewhere else from time to time in case you lose the phone.', 'File sao lưu nằm trên chính điện thoại này. Thỉnh thoảng hãy chép sang nơi khác để phòng mất máy.'),
                     style: TextStyle(color: context.colors.muted),
                   ),
                 ),
@@ -201,7 +214,7 @@ class _DaysDialogState extends State<_DaysDialog> {
   void _save() {
     final d = int.tryParse(_text.text) ?? 0;
     if (d < 1 || d > 365) {
-      setState(() => _error = 'Nhập từ 1 đến 365');
+      setState(() => _error = tr('Enter 1 to 365', 'Nhập từ 1 đến 365'));
     } else {
       Navigator.pop(context, d);
     }
@@ -209,18 +222,18 @@ class _DaysDialogState extends State<_DaysDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Sao lưu mỗi mấy ngày?'),
+        title: Text(tr('Back up every how many days?', 'Sao lưu mỗi mấy ngày?')),
         content: TextField(
           controller: _text,
           autofocus: true,
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: InputDecoration(suffixText: 'ngày', errorText: _error),
+          decoration: InputDecoration(suffixText: tr('days', 'ngày'), errorText: _error),
           onSubmitted: (_) => _save(),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Hủy')),
-          TextButton(onPressed: _save, child: const Text('Lưu')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel', 'Hủy'))),
+          TextButton(onPressed: _save, child: Text(tr('Save', 'Lưu'))),
         ],
       );
 }

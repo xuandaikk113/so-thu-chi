@@ -1,3 +1,5 @@
+import 'text.dart';
+
 enum Kind { expense, income }
 
 class Category {
@@ -14,6 +16,10 @@ class Category {
   final int id; // 0 = chưa lưu
   final Kind kind;
   final String name;
+
+  /// Tên để hiện: danh mục mặc định theo ngôn ngữ đang dùng, tên tự đặt giữ nguyên.
+  String get label => translate(name);
+
   final String icon;
   final int color;
   final int sortOrder;

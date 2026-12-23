@@ -24,7 +24,7 @@ void main() async {
     final store = await AppStore.open('${await getDatabasesPath()}/so_thu_chi.db');
     runApp(themedApp(AppShell(store: store), store));
   } catch (e) {
-    runApp(themedApp(Scaffold(body: EmptyState('Không mở được dữ liệu:\n$e'))));
+    runApp(themedApp(Scaffold(body: EmptyState(tr('Could not open your data:\n$e', 'Không mở được dữ liệu:\n$e')))));
   }
 }
 
@@ -64,12 +64,13 @@ class _AppShellState extends State<AppShell> {
     await autoBackup(widget.store);
     final error = widget.store.setting('backup_error') ?? '';
     if (error.isNotEmpty && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Tự động sao lưu bị lỗi: $error')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Automatic backup failed: ${translate(error)}', 'Tự động sao lưu bị lỗi: $error'))));
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context); // đổi ngôn ngữ thì dựng lại cả bốn tab
     final store = widget.store;
     final c = context.colors;
     Widget item(int i, String label, IconData icon, IconData active) {
@@ -160,12 +161,12 @@ class _AppShellState extends State<AppShell> {
                         ),
                       ),
                       Row(children: [
-                        item(0, 'Trang chủ', PhosphorIconsRegular.house, PhosphorIconsFill.house),
-                        item(1, 'Thống kê', PhosphorIconsRegular.chartPieSlice, PhosphorIconsFill.chartPieSlice),
+                        item(0, tr('Home', 'Trang chủ'), PhosphorIconsRegular.house, PhosphorIconsFill.house),
+                        item(1, tr('Stats', 'Thống kê'), PhosphorIconsRegular.chartPieSlice, PhosphorIconsFill.chartPieSlice),
                         Expanded(
                           child: Center(
                             child: Tooltip(
-                              message: 'Thêm khoản',
+                              message: tr('Add entry', 'Thêm khoản'),
                               child: Semantics(
                                 button: true,
                                 child: Block(
@@ -179,8 +180,8 @@ class _AppShellState extends State<AppShell> {
                             ),
                           ),
                         ),
-                        item(2, 'Tìm kiếm', PhosphorIconsRegular.magnifyingGlass, PhosphorIconsFill.magnifyingGlass),
-                        item(3, 'Cài đặt', PhosphorIconsRegular.gearSix, PhosphorIconsFill.gearSix),
+                        item(2, tr('Search', 'Tìm kiếm'), PhosphorIconsRegular.magnifyingGlass, PhosphorIconsFill.magnifyingGlass),
+                        item(3, tr('Settings', 'Cài đặt'), PhosphorIconsRegular.gearSix, PhosphorIconsFill.gearSix),
                       ]),
                     ]),
                   ),
@@ -208,6 +209,7 @@ class _ThemedAppState extends State<_ThemedApp> with SingleTickerProviderStateMi
   final _screen = GlobalKey();
   late final AnimationController _fade;
   late ThemeMode _mode = themeModeOf(widget.store);
+  bool _english = english;
   ui.Image? _before;
 
   @override
@@ -235,6 +237,7 @@ class _ThemedAppState extends State<_ThemedApp> with SingleTickerProviderStateMi
   }
 
   Future<void> _changed() async {
+    if (_english != english) setState(() => _english = english);
     if (themeModeOf(widget.store) == _mode) return;
     final frames = WidgetsBinding.instance;
     await frames.endOfFrame; // chỉ chụp được khi khung hình đã vẽ xong
@@ -260,8 +263,9 @@ class _ThemedAppState extends State<_ThemedApp> with SingleTickerProviderStateMi
   Widget build(BuildContext context) => MaterialApp(
         title: 'Sổ Thu Chi',
         debugShowCheckedModeBanner: false,
-        locale: const Locale('vi'),
-        supportedLocales: const [Locale('vi')],
+        // Anh-Anh: ngày/tháng/năm và tuần bắt đầu thứ Hai, giống phần còn lại của app.
+        locale: _english ? const Locale('en', 'GB') : const Locale('vi'),
+        supportedLocales: const [Locale('en', 'GB'), Locale('vi')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         theme: _light,
         darkTheme: _dark,

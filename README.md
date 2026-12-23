@@ -1,6 +1,6 @@
 # Sổ Thu Chi
 
-App Android ghi thu chi cá nhân, tiếng Việt, chạy hoàn toàn offline. Cần Android 10 trở lên.
+App Android ghi thu chi cá nhân, tiếng Anh (mặc định) hoặc tiếng Việt, chạy hoàn toàn offline. Cần Android 10 trở lên.
 
 ## Chạy và cài
 

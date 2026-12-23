@@ -99,7 +99,7 @@ class _EditScreenState extends State<EditScreen> {
 
   Future<void> _delete() async {
     final yes = await confirm(context,
-        title: 'Xóa khoản này?', body: 'Khoản này sẽ bị xóa khỏi sổ.', action: 'Xóa');
+        title: tr('Delete this entry?', 'Xóa khoản này?'), body: tr('It will be removed from your records.', 'Khoản này sẽ bị xóa khỏi sổ.'), action: tr('Delete', 'Xóa'));
     if (!yes || !mounted) return;
     final navigator = Navigator.of(context);
     if (await guard(ScaffoldMessenger.of(context), () => _store.deleteRecord(widget.record!.id))) navigator.maybePop();
@@ -128,7 +128,7 @@ class _EditScreenState extends State<EditScreen> {
         leadingWidth: 72,
         leading: TextButton(
           onPressed: () => Navigator.maybePop(context),
-          child: const Text('Hủy', style: TextStyle(color: onBrand, fontSize: 16)),
+          child: Text(tr('Cancel', 'Hủy'), style: const TextStyle(color: onBrand, fontSize: 16)),
         ),
         title: SizedBox(
           width: 220,
@@ -144,7 +144,7 @@ class _EditScreenState extends State<EditScreen> {
         ),
         actions: [
           if (widget.record != null)
-            IconButton(tooltip: 'Xóa', onPressed: _delete, icon: const Icon(PhosphorIconsRegular.trash)),
+            IconButton(tooltip: tr('Delete', 'Xóa'), onPressed: _delete, icon: const Icon(PhosphorIconsRegular.trash)),
         ],
       ),
       body: SafeArea(
@@ -184,7 +184,7 @@ class _EditScreenState extends State<EditScreen> {
                     textCapitalization: TextCapitalization.sentences,
                     textInputAction: TextInputAction.done,
                     decoration: InputDecoration(
-                      hintText: 'Ghi chú…',
+                      hintText: tr('Note…', 'Ghi chú…'),
                       counterText: '',
                       isDense: true,
                       filled: true,
@@ -193,7 +193,7 @@ class _EditScreenState extends State<EditScreen> {
                       suffixIcon: _note.text.isEmpty
                           ? null
                           : IconButton(
-                              tooltip: 'Xóa ghi chú', onPressed: _note.clear, icon: const Icon(PhosphorIconsRegular.x)),
+                              tooltip: tr('Clear note', 'Xóa ghi chú'), onPressed: _note.clear, icon: const Icon(PhosphorIconsRegular.x)),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
                     ),
                   ),
@@ -239,7 +239,7 @@ class _EditScreenState extends State<EditScreen> {
       visualDensity: VisualDensity.compact,
       leading: CategoryIcon(c, size: 32),
       title: Text(s.note, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15)),
-      subtitle: Text(c.name),
+      subtitle: Text(c.label),
       trailing: Text(money(s.amount), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
       onTap: () => _apply(s),
     );
@@ -295,7 +295,7 @@ class _EditScreenState extends State<EditScreen> {
                 Flexible(
                   child: FittedBox(
                       child: Text(today
-                          ? 'Hôm nay'
+                          ? tr('Today', 'Hôm nay')
                           : _date.year == clock().year
                               ? shortDate(_date)
                               : fullDate(_date))),
@@ -306,9 +306,9 @@ class _EditScreenState extends State<EditScreen> {
         row([num('1'), num('2'), num('3'), pair('×', '÷')]),
         row([
           num('000'), num('0'), //
-          key('⌫', onTap: () => _press('⌫'), label: 'Xóa một số', child: const Icon(PhosphorIconsRegular.backspace)),
+          key('⌫', onTap: () => _press('⌫'), label: tr('Backspace', 'Xóa một số'), child: const Icon(PhosphorIconsRegular.backspace)),
           key('✓',
-              label: 'Lưu',
+              label: tr('Save', 'Lưu'),
               onTap: canSave ? _save : null,
               brand: canSave,
               child: Icon(PhosphorIconsBold.check, color: canSave ? onBrand : Theme.of(context).disabledColor)),

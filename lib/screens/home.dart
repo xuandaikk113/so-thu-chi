@@ -10,13 +10,17 @@ import '../theme.dart';
 import '../widgets.dart';
 
 enum _Sort {
-  date('Mặc định (theo ngày)'),
-  high('Tiền: cao → thấp'),
-  low('Tiền: thấp → cao'),
-  category('Gom theo danh mục');
+  date,
+  high,
+  low,
+  category;
 
-  const _Sort(this.label);
-  final String label;
+  String get label => switch (this) {
+        date => tr('Default (by date)', 'Mặc định (theo ngày)'),
+        high => tr('Amount: high → low', 'Tiền: cao → thấp'),
+        low => tr('Amount: low → high', 'Tiền: thấp → cao'),
+        category => tr('Group by category', 'Gom theo danh mục'),
+      };
 }
 
 /// Một thẻ trong danh sách.
@@ -54,7 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
         ],
         builder: (_, menu, _) => Tooltip(
-          message: 'Sắp xếp',
+          message: tr('Sort', 'Sắp xếp'),
           child: Semantics(
             button: true,
             child: Block(
@@ -80,12 +84,12 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_sort == _Sort.category) {
       return [
         for (final g in byMostUsed(records))
-          (title: '${widget.store.categories[g.categoryId]!.name} · ${g.records.length} khoản', records: g.records),
+          (title: '${widget.store.categories[g.categoryId]!.label} · ${entries(g.records.length)}', records: g.records),
       ];
     }
     if (_sort != _Sort.date) {
       // shortcut: một thẻ dựng hết các khoản trong tháng, tách nhỏ khi có tháng quá vài trăm khoản.
-      return [(title: '${records.length} khoản', records: byAmount(records, ascending: _sort == _Sort.low))];
+      return [(title: entries(records.length), records: byAmount(records, ascending: _sort == _Sort.low))];
     }
     final days = <String, List<Record>>{};
     for (final r in records) {
@@ -130,7 +134,7 @@ class _HomeScreenState extends State<HomeScreen> {
           return Scaffold(
             appBar: GradientBar(
               title: Row(spacing: 8, children: [
-                _arrow('Tháng trước', PhosphorIconsBold.caretLeft, -1),
+                _arrow(tr('Previous month', 'Tháng trước'), PhosphorIconsBold.caretLeft, -1),
                 Expanded(
                   child: Semantics(
                     button: true,
@@ -143,7 +147,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Row(spacing: 6, children: [
-                              Text('Tháng ${_month.start.month}/${_month.start.year}',
+                              Text(monthLabel(_month.start),
                                   style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
                               const Icon(PhosphorIconsBold.caretDown, size: 14),
                             ]),
@@ -153,7 +157,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 ),
-                _arrow('Tháng sau', PhosphorIconsBold.caretRight, 1),
+                _arrow(tr('Next month', 'Tháng sau'), PhosphorIconsBold.caretRight, 1),
               ]),
               actions: [_sortButton(), const SizedBox(width: 16)],
               bottom: PreferredSize(
@@ -162,15 +166,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
                   child: StatTiles({
-                    'Chi': money(expense),
-                    'Thu': money(income),
-                    'Số dư': money(income - expense),
+                    kindLabels[Kind.expense]!: money(expense),
+                    kindLabels[Kind.income]!: money(income),
+                    tr('Balance', 'Số dư'): money(income - expense),
                   }),
                 ),
               ),
             ),
             body: records.isEmpty
-                ? const EmptyState('Chưa có khoản nào trong tháng này')
+                ? EmptyState(tr('No entries this month', 'Chưa có khoản nào trong tháng này'))
                 : ListView.builder(
                       key: ValueKey((_month.start, _sort)),
                       padding: const EdgeInsets.only(top: 12, bottom: 24),
@@ -189,7 +193,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: 12, children: [
                                 Text(group.title, style: small),
                                 Text(
-                                    [if (into > 0) 'Thu ${money(into)}', if (out > 0) 'Chi ${money(out)}'].join('   '),
+                                    [if (into > 0) '${kindLabels[Kind.income]} ${money(into)}', if (out > 0) '${kindLabels[Kind.expense]} ${money(out)}'].join('   '),
                                     style: small),
                               ]),
                             ),
@@ -226,12 +230,12 @@ class _MonthPickerState extends State<_MonthPicker> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   IconButton(
-                      tooltip: 'Năm trước',
+                      tooltip: tr('Previous year', 'Năm trước'),
                       onPressed: () => setState(() => _year--),
                       icon: const Icon(PhosphorIconsRegular.caretLeft)),
                   Text('$_year', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
                   IconButton(
-                      tooltip: 'Năm sau',
+                      tooltip: tr('Next year', 'Năm sau'),
                       onPressed: () => setState(() => _year++),
                       icon: const Icon(PhosphorIconsRegular.caretRight)),
                 ],
@@ -248,7 +252,7 @@ class _MonthPickerState extends State<_MonthPicker> {
                           foregroundColor: _chosen(m) ? onBrand : context.scheme.onSurface,
                           backgroundColor: _chosen(m) ? brandGradient.colors.first : null),
                       onPressed: () => Navigator.pop(context, DateTime(_year, m)),
-                      child: Text('Th $m'),
+                      child: Text(monthShort(m)),
                     ),
                 ],
               ),

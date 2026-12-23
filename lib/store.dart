@@ -3,6 +3,7 @@ import 'package:sqflite/sqflite.dart';
 
 import 'icons.dart';
 import 'models.dart';
+import 'text.dart';
 
 /// Nơi duy nhất ghi dữ liệu: ghi SQLite xong mới đổi bộ nhớ và báo màn hình.
 class AppStore extends ChangeNotifier {
@@ -83,7 +84,7 @@ class AppStore extends ChangeNotifier {
   }
 
   Future<void> deleteCategory(int id) async {
-    if (inUse(id)) throw StateError('Danh mục đang có khoản thu chi');
+    if (inUse(id)) throw StateError(tr('This category has entries', 'Danh mục đang có khoản thu chi'));
     await _db.delete('categories', where: 'id = ?', whereArgs: [id]);
     await _load();
   }
@@ -111,6 +112,12 @@ class AppStore extends ChangeNotifier {
       await b.commit(noResult: true);
     });
     await _load();
+  }
+
+  @override
+  void notifyListeners() {
+    english = _settings['language'] != 'vi';
+    super.notifyListeners();
   }
 
   String? setting(String key) => _settings[key];

@@ -11,8 +11,6 @@ import '../theme.dart';
 import '../widgets.dart';
 import 'records.dart';
 
-const _weekdayShort = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-
 /// Thẻ Phân tích. Phần nào không áp dụng cho kỳ đang chọn thì ẩn.
 class AnalysisView extends StatelessWidget {
   const AnalysisView({super.key, required this.store, required this.kind, required this.period, required this.empty});
@@ -23,7 +21,7 @@ class AnalysisView extends StatelessWidget {
   final String empty;
 
   Category _category(int id) => store.categories[id]!;
-  String get _verb => kindLabels[kind]!;
+  String get _verb => kind == Kind.expense ? tr('Spending', 'Chi') : tr('Income', 'Thu');
   Color _color(BuildContext context) => kind == Kind.expense ? context.colors.expense : context.colors.income;
 
   @override
@@ -46,7 +44,7 @@ class AnalysisView extends StatelessWidget {
           if (period.type == PeriodType.month) _calendar(context, list),
           ChartCard(
             order: 5,
-            title: 'Khoản lớn nhất',
+            title: tr('Largest entries', 'Khoản lớn nhất'),
             child: ListTileTheme.merge(
               contentPadding: EdgeInsets.zero,
               child: Column(children: [for (final r in largest(list)) RecordTile(r, store, showDate: true)]),
@@ -63,20 +61,23 @@ class AnalysisView extends StatelessWidget {
     final change = changePercent(all, period, now);
     final up = changes.where((c) => c.delta > 0).firstOrNull;
     final top = byCategory(list).first;
-    final than = ongoing(period, now) ? 'cùng thời điểm kỳ trước' : 'kỳ trước';
+    final than = ongoing(period, now) ? tr('the same point last period', 'cùng thời điểm kỳ trước') : tr('the previous period', 'kỳ trước');
     final lines = [
       if (change != null)
         change.abs() < 1
-            ? (PhosphorIconsBold.equals, '$_verb gần như bằng $than.')
+            ? (PhosphorIconsBold.equals, tr('$_verb is about the same as $than.', '$_verb gần như bằng $than.'))
             : (
                 change > 0 ? PhosphorIconsBold.trendUp : PhosphorIconsBold.trendDown,
-                '$_verb ${change > 0 ? 'nhiều' : 'ít'} hơn ${change.abs().round()}% so với $than.'
+                tr('$_verb is ${change.abs().round()}% ${change > 0 ? 'higher' : 'lower'} than $than.',
+                    '$_verb ${change > 0 ? 'nhiều' : 'ít'} hơn ${change.abs().round()}% so với $than.')
               ),
       if (up != null)
-        (PhosphorIconsBold.arrowUp, '${_category(up.categoryId).name} tăng nhiều nhất: +${money(up.delta)}.'),
+        (PhosphorIconsBold.arrowUp, tr('${_category(up.categoryId).label} rose the most: +${money(up.delta)}.',
+            '${_category(up.categoryId).label} tăng nhiều nhất: +${money(up.delta)}.')),
       (
         PhosphorIconsBold.chartPieSlice,
-        '${_category(top.categoryId).name} chiếm nhiều nhất: ${percent(top.share)} tổng ${_verb.toLowerCase()}.'
+        tr('${_category(top.categoryId).label} is the largest: ${percent(top.share)} of total ${_verb.toLowerCase()}.',
+            '${_category(top.categoryId).label} chiếm nhiều nhất: ${percent(top.share)} tổng ${_verb.toLowerCase()}.')
       ),
     ];
     return SoftCard(
@@ -118,17 +119,19 @@ class AnalysisView extends StatelessWidget {
     final days = p.previous.length > period.days ? p.previous.length : period.days;
     return ChartCard(
       order: 1,
-      title: kind == Kind.expense ? 'Nhịp chi tiêu' : 'Nhịp thu',
+      title: kind == Kind.expense ? tr('Spending pace', 'Nhịp chi tiêu') : tr('Income pace', 'Nhịp thu'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 10,
         children: [
           Wrap(spacing: 16, runSpacing: 4, children: [
-            _legend(context, color, 'Kỳ này: ${money(p.current.last)}'),
-            _legend(context, muted, 'Kỳ trước: ${money(p.previous.last)}', dashed: true),
+            _legend(context, color, '${tr('This period', 'Kỳ này')}: ${money(p.current.last)}'),
+            _legend(context, muted, '${tr('Last period', 'Kỳ trước')}: ${money(p.previous.last)}', dashed: true),
           ]),
           Semantics(
-            label: 'Cộng dồn theo ngày. Kỳ này ${money(p.current.last)}, trọn kỳ trước ${money(p.previous.last)}',
+            label: tr(
+                'Running total by day. This period ${money(p.current.last)}, whole last period ${money(p.previous.last)}',
+                'Cộng dồn theo ngày. Kỳ này ${money(p.current.last)}, trọn kỳ trước ${money(p.previous.last)}'),
             child: SizedBox(
               height: 180,
               child: Grow(
@@ -155,7 +158,7 @@ class AnalysisView extends StatelessWidget {
                         getTooltipItems: (spots) => [
                           for (final s in spots)
                             LineTooltipItem(
-                                '${s.barIndex == 0 ? 'Kỳ trước' : 'Kỳ này'}, ngày ${s.x.toInt() + 1}: ${money(s.y.toInt())}',
+                                '${s.barIndex == 0 ? tr('Last period', 'Kỳ trước') : tr('This period', 'Kỳ này')}, ${tr('day', 'ngày')} ${s.x.toInt() + 1}: ${money(s.y.toInt())}',
                                 const TextStyle(color: Colors.white, fontSize: 12)),
                         ],
                       ),
@@ -167,7 +170,8 @@ class AnalysisView extends StatelessWidget {
             ),
           ),
           if (forecast != null)
-            Text('Dự kiến hết kỳ khoảng ${money(forecast)} (ước tính theo kỳ trước).',
+            Text(tr('Expected by the end of the period: about ${money(forecast)} (estimated from last period).',
+                    'Dự kiến hết kỳ khoảng ${money(forecast)} (ước tính theo kỳ trước).'),
                 style: const TextStyle(fontWeight: FontWeight.w600)),
         ],
       ),
@@ -177,14 +181,14 @@ class AnalysisView extends StatelessWidget {
   Widget _changes(BuildContext context, List<({int categoryId, int delta, bool isNew})> changes, DateTime now) =>
       ChartCard(
         order: 2,
-        title: 'Tăng giảm theo danh mục',
+        title: tr('Changes by category', 'Tăng giảm theo danh mục'),
         child: Column(children: [
           for (final c in changes.take(5))
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: CategoryIcon(_category(c.categoryId)),
-              title: Text(_category(c.categoryId).name, maxLines: 2, overflow: TextOverflow.ellipsis),
-              subtitle: c.isNew ? Text('mới', style: TextStyle(color: context.colors.muted)) : null,
+              title: Text(_category(c.categoryId).label, maxLines: 2, overflow: TextOverflow.ellipsis),
+              subtitle: c.isNew ? Text(tr('new', 'mới'), style: TextStyle(color: context.colors.muted)) : null,
               trailing: Row(mainAxisSize: MainAxisSize.min, spacing: 6, children: [
                 TrailingMoney('${c.delta > 0 ? '+' : '-'}${money(c.delta.abs())}',
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: context.scheme.onSurface)),
@@ -201,9 +205,9 @@ class AnalysisView extends StatelessWidget {
     final top = [...averages, 1].reduce((a, b) => a > b ? a : b).toDouble();
     return ChartCard(
       order: 3,
-      title: 'Trung bình theo thứ',
+      title: tr('Average by weekday', 'Trung bình theo thứ'),
       child: Semantics(
-        label: [for (final (i, v) in averages.indexed) '${_weekdayShort[i]} ${money(v)}'].join(', '),
+        label: [for (final (i, v) in averages.indexed) '${weekdaysShort[i]} ${money(v)}'].join(', '),
         child: SizedBox(
           height: 170,
           child: Grow(
@@ -213,8 +217,8 @@ class AnalysisView extends StatelessWidget {
                 maxY: top * 1.1,
                 borderData: FlBorderData(show: false),
                 gridData: _grid(context, top),
-                titlesData: _titles(context, top, (i) => _weekdayShort[i]),
-                barTouchData: _tooltip((g, _) => '${_weekdayShort[g]}\n${money(averages[g])}'),
+                titlesData: _titles(context, top, (i) => weekdaysShort[i]),
+                barTouchData: _tooltip((g, _) => '${weekdaysShort[g]}\n${money(averages[g])}'),
                 barGroups: [
                   for (final (i, v) in averages.indexed)
                     BarChartGroupData(x: i, barRods: [_rod(v * t, _color(context), 22)]),
@@ -237,7 +241,7 @@ class AnalysisView extends StatelessWidget {
       return Semantics(
         button: total != null,
         excludeSemantics: true,
-        label: '${dayLabel(d)}: ${total == null ? 'không có khoản nào' : money(total)}',
+        label: '${dayLabel(d)}: ${total == null ? tr('no entries', 'không có khoản nào') : money(total)}',
         onTap: total == null ? null : () => openRecords(context, store, kind, periodOf(PeriodType.day, d)),
         child: Padding(
           padding: const EdgeInsets.all(2),
@@ -265,7 +269,7 @@ class AnalysisView extends StatelessWidget {
     final small = TextStyle(fontSize: 12, color: c.muted);
     return ChartCard(
       order: 4,
-      title: kind == Kind.expense ? 'Lịch chi tiêu' : 'Lịch thu',
+      title: kind == Kind.expense ? tr('Spending calendar', 'Lịch chi tiêu') : tr('Income calendar', 'Lịch thu'),
       child: Column(children: [
         GridView.count(
           crossAxisCount: 7,
@@ -273,7 +277,7 @@ class AnalysisView extends StatelessWidget {
           padding: EdgeInsets.zero,
           physics: const NeverScrollableScrollPhysics(),
           children: [
-            for (final w in _weekdayShort) Center(child: FittedBox(child: Text(w, style: small))),
+            for (final w in weekdaysShort) Center(child: FittedBox(child: Text(w, style: small))),
             for (var i = 1; i < period.start.weekday; i++) const SizedBox(),
             for (var i = 0; i < period.days; i++)
               cell(DateTime(period.start.year, period.start.month, period.start.day + i)),
@@ -281,13 +285,13 @@ class AnalysisView extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Row(mainAxisAlignment: MainAxisAlignment.end, spacing: 4, children: [
-          Text('Ít', style: small),
+          Text(tr('Less', 'Ít'), style: small),
           for (var l = 1; l <= 4; l++)
             Container(
                 width: 16,
                 height: 16,
                 decoration: BoxDecoration(color: shade(l), borderRadius: BorderRadius.circular(5))),
-          Text('Nhiều', style: small),
+          Text(tr('More', 'Nhiều'), style: small),
         ]),
       ]),
     );
@@ -300,18 +304,19 @@ class AnalysisView extends StatelessWidget {
     final saved = last.income - last.expense;
     return ChartCard(
       order: 6,
-      title: 'Thu và chi 6 tháng',
+      title: tr('Income and expense, 6 months', 'Thu và chi 6 tháng'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 10,
         children: [
           Wrap(spacing: 16, runSpacing: 4, children: [
-            _legend(context, c.income, 'Thu (cột trái)'),
-            _legend(context, c.expense, 'Chi (cột phải)'),
+            _legend(context, c.income, tr('Income (left bar)', 'Thu (cột trái)')),
+            _legend(context, c.expense, tr('Expense (right bar)', 'Chi (cột phải)')),
           ]),
           Semantics(
             label: [
-              for (final m in months) 'Tháng ${m.month.month}: thu ${money(m.income)}, chi ${money(m.expense)}'
+              for (final m in months) tr('${monthLabel(m.month)}: income ${money(m.income)}, expense ${money(m.expense)}',
+                    'Tháng ${m.month.month}: thu ${money(m.income)}, chi ${money(m.expense)}')
             ].join('. '),
             child: SizedBox(
               height: 180,
@@ -322,9 +327,9 @@ class AnalysisView extends StatelessWidget {
                     maxY: top * 1.1,
                     borderData: FlBorderData(show: false),
                     gridData: _grid(context, top),
-                    titlesData: _titles(context, top, (i) => 'Th ${months[i].month.month}'),
-                    barTouchData: _tooltip((g, rod) => 'Tháng ${months[g].month.month}/${months[g].month.year}\n'
-                        '${rod == 0 ? 'Thu ${money(months[g].income)}' : 'Chi ${money(months[g].expense)}'}'),
+                    titlesData: _titles(context, top, (i) => monthShort(months[i].month.month)),
+                    barTouchData: _tooltip((g, rod) => '${monthLabel(months[g].month)}\n'
+                        '${rod == 0 ? '${kindLabels[Kind.income]} ${money(months[g].income)}' : '${kindLabels[Kind.expense]} ${money(months[g].expense)}'}'),
                     barGroups: [
                       for (final (i, m) in months.indexed)
                         BarChartGroupData(
@@ -336,9 +341,9 @@ class AnalysisView extends StatelessWidget {
             ),
           ),
           Row(children: [
-            Stat('Số dư tháng ${last.month.month}', money(saved)),
+            Stat(tr('Balance, ${monthShort(last.month.month)}', 'Số dư tháng ${last.month.month}'), money(saved)),
             const SizedBox(width: 12),
-            Stat('Để dành', last.income == 0 ? '—' : percent(saved / last.income)),
+            Stat(tr('Saved', 'Để dành'), last.income == 0 ? '—' : percent(saved / last.income)),
           ]),
         ],
       ),

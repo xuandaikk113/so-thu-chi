@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:so_thu_chi/text.dart';
 
 void main() {
+  english = false;
+
   test('fold bỏ dấu, hoa thường, cả dạng NFD', () {
     expect(fold('Đổ XĂNG'), 'do xang');
     expect(fold('Ca\u0300 phe\u0302'), 'ca phe');

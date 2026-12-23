@@ -81,7 +81,7 @@ class CategoryCell extends StatelessWidget {
               const SizedBox(height: 7),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Text(category.name,
+                child: Text(category.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 12, height: 1.15, fontWeight: selected ? FontWeight.w700 : null)),
@@ -125,15 +125,15 @@ class RecordTile extends StatelessWidget {
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(
-          content: const Text('Đã xóa'),
+          content: Text(tr('Deleted', 'Đã xóa')),
           persist: false,
           action: SnackBarAction(
-            label: 'Hoàn tác',
+            label: tr('Undo', 'Hoàn tác'),
             onPressed: () => guard(messenger, () => store.saveRecord(record)),
           ),
         ));
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('Không xóa được: $e')));
+      messenger.showSnackBar(SnackBar(content: Text(tr('Could not delete: $e', 'Không xóa được: $e'))));
     }
     return false; // kho dữ liệu đã tự bỏ dòng này
   }
@@ -143,7 +143,7 @@ class RecordTile extends StatelessWidget {
     final c = store.categories[record.categoryId]!;
     final income = c.kind == Kind.income;
     final hasNote = record.note.isNotEmpty;
-    final sub = [if (hasNote) c.name, if (showDate) fullDate(DateTime.parse(record.date))].join(' · ');
+    final sub = [if (hasNote) c.label, if (showDate) fullDate(DateTime.parse(record.date))].join(' · ');
     return Dismissible(
       key: ValueKey(record.id),
       direction: DismissDirection.endToStart,
@@ -158,7 +158,7 @@ class RecordTile extends StatelessWidget {
         type: MaterialType.transparency,
         child: ListTile(
           leading: CategoryIcon(c),
-          title: Text(hasNote ? record.note : c.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+          title: Text(hasNote ? record.note : c.label, maxLines: 2, overflow: TextOverflow.ellipsis),
           subtitle: sub.isEmpty ? null : Text(sub, style: TextStyle(color: context.colors.muted)),
           trailing: TrailingMoney('${income ? '+' : '-'}${money(record.amount)}',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: income ? context.colors.income : context.scheme.onSurface)),
@@ -270,7 +270,7 @@ class Segments<T> extends StatelessWidget {
   }
 }
 
-const kindLabels = {Kind.expense: 'Chi', Kind.income: 'Thu'};
+Map<Kind, String> get kindLabels => {Kind.expense: tr('Expense', 'Chi'), Kind.income: tr('Income', 'Thu')};
 
 /// Cặp nhãn và số, dùng ở các dòng tổng.
 class Stat extends StatelessWidget {
@@ -348,7 +348,7 @@ Future<bool> confirm(BuildContext context, {required String title, required Stri
         title: Text(title),
         content: Text(body),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Hủy')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Cancel', 'Hủy'))),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: context.scheme.error),
@@ -365,7 +365,7 @@ Future<bool> guard(ScaffoldMessengerState messenger, Future<void> Function() wor
     await work();
     return true;
   } catch (e) {
-    messenger.showSnackBar(SnackBar(content: Text('Không lưu được: $e')));
+    messenger.showSnackBar(SnackBar(content: Text(tr('Could not save: $e', 'Không lưu được: $e'))));
     return false;
   }
 }
