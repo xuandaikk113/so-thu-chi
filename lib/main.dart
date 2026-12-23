@@ -40,6 +40,26 @@ class _AppShellState extends State<AppShell> {
   int _tab = 0;
   String _today = isoDate(clock());
   late final AppLifecycleListener _lifecycle;
+  late List<Widget> _screens;
+  Locale? _locale;
+
+  // Giữ nguyên các widget này giữa hai lần đổi tab: tạo mới là cả bốn màn hình dựng lại đúng lúc hiệu ứng bắt đầu.
+  void _createScreens() => _screens = [
+        HomeScreen(key: ValueKey('home$_today'), store: widget.store),
+        StatsScreen(key: ValueKey('stats$_today'), store: widget.store),
+        SearchScreen(store: widget.store),
+        SettingsScreen(store: widget.store),
+      ];
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Hàm này còn chạy khi focus đổi hay bàn phím trượt; chỉ đổi ngôn ngữ mới cần dựng lại cả bốn tab.
+    final locale = Localizations.localeOf(context);
+    if (locale == _locale) return;
+    _locale = locale;
+    _createScreens();
+  }
 
   @override
   void initState() {
@@ -56,7 +76,12 @@ class _AppShellState extends State<AppShell> {
 
   void _resume() {
     // Sang ngày mới thì Trang chủ và Thống kê dựng lại ở kỳ hiện tại.
-    if (_today != isoDate(clock())) setState(() => _today = isoDate(clock()));
+    if (_today != isoDate(clock())) {
+      setState(() {
+        _today = isoDate(clock());
+        _createScreens();
+      });
+    }
     _backup();
   }
 
@@ -70,7 +95,6 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    Localizations.localeOf(context); // đổi ngôn ngữ thì dựng lại cả bốn tab
     final store = widget.store;
     final c = context.colors;
     Widget item(int i, String label, IconData icon, IconData active) {
@@ -118,12 +142,7 @@ class _AppShellState extends State<AppShell> {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       body: IndexedStack(index: _tab, children: [
-        for (final (i, screen) in [
-          HomeScreen(key: ValueKey('home$_today'), store: store),
-          StatsScreen(key: ValueKey('stats$_today'), store: store),
-          SearchScreen(store: store),
-          SettingsScreen(store: store),
-        ].indexed)
+        for (final (i, screen) in _screens.indexed)
           // Tab đang ẩn không chạy chuyển động nào, kể cả chữ chuyển màu khi đổi giao diện.
           TickerMode(enabled: _tab == i, child: Cascade(active: _tab == i, child: screen)),
       ]),
