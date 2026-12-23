@@ -137,7 +137,9 @@ class _EditScreenState extends State<EditScreen> {
         leadingWidth: 72,
         leading: TextButton(
           onPressed: () => Navigator.maybePop(context),
-          child: Text(tr('Cancel', 'Hủy'), style: const TextStyle(color: onBrand, fontSize: 16)),
+          child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(tr('Cancel', 'Hủy'), style: const TextStyle(color: onBrand, fontSize: 16))),
         ),
         title: SizedBox(
           width: 220,

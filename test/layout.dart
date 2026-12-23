@@ -108,6 +108,8 @@ void layoutTests(String language) {
         }
 
         await open(EditScreen(key: UniqueKey(), store: store));
+        // Nút Hủy nằm trên một dòng.
+        expect(t.renderObject<RenderBox>(find.text(tr('Cancel', 'Hủy'))).size.height, lessThan(16 * scale * 2));
         // Luôn còn thấy ít nhất một hàng danh mục.
         expect(find.text(cat('Ăn uống').label).hitTestable(), findsOneWidget);
         await open(EditScreen(key: UniqueKey(), store: store, record: store.records.first));
