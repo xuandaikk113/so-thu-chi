@@ -1,16 +1,16 @@
 <vi>
-Phiên bản 1.3.0
+Phiên bản 1.4.0
 
-• Mới: Báo cáo trong tab Thống kê, xem nhanh chi, thu và số dư của từng tháng, từng năm
-• Chạm vào một tháng để xem chi tiết tháng đó
-• Mới: dùng app bằng tiếng Việt hoặc tiếng Anh. Nếu app hiện tiếng Anh, vào Settings → Language để chọn tiếng Việt
-• Chuyển giữa các trang mượt hơn
+• Mới: màn hình mở app có heo đất và đồng xu rơi
+• Mới: Danh mục xuất hiện nhiều trong Phân tích, 5 danh mục bạn ghi thường xuyên nhất (thay cho lịch chi tiêu)
+• Nhịp chi tiêu rõ hơn: có điểm ở từng ngày có khoản, từng thứ trong tuần, từng tháng trong năm
+• Mở app, tìm kiếm, gõ ghi chú và lưu khoản mượt hơn, nhất là khi sổ có nhiều khoản
 </vi>
 <en-US>
-Version 1.3.0
+Version 1.4.0
 
-• New: Report in the Stats tab, a quick look at expense, income and balance for every month and year
-• Tap a month to see its details
-• New: use the app in English or Vietnamese. Change it in Settings → Language
-• Smoother switching between pages
+• New: opening screen with a piggy bank and a falling coin
+• New: Most frequent categories in Analysis, the 5 you record most often (replaces the spending calendar)
+• Clearer spending pace chart, with a point for each day with entries, each weekday or each month
+• Smoother app start, search, note typing and saving, especially with many entries
 </en-US>
