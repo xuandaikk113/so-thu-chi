@@ -25,8 +25,11 @@ keyPassword=...
 Mỗi lần phát hành, tăng số sau dấu `+` ở `version` trong `pubspec.yaml`, rồi:
 
 ```sh
-flutter build appbundle --release   # build/app/outputs/bundle/release/app-release.aab
+flutter build appbundle --release   # releases/so-thu-chi-<phiên bản>.aab
 ```
+
+Bản build được chép ra `releases/` (không nằm trong git) với tên kèm phiên bản, nên bản cũ không bị ghi đè
+miễn là đã tăng số phiên bản.
 
 Không có `key.properties` thì bản release ký bằng khóa debug: cài thử được, nhưng Google Play từ chối.
 App cài từ Google Play và app cài từ file APK có chữ ký khác nhau, muốn đổi qua lại phải sao lưu, gỡ rồi khôi phục.

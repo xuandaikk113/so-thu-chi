@@ -46,3 +46,6 @@ app.*.map.json
 
 # Claude Code
 .claude/
+
+# Bản phát hành đã build
+/releases/

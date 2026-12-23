@@ -57,3 +57,18 @@ android {
 flutter {
     source = "../.."
 }
+
+// Chép bản phát hành ra releases/ với tên kèm phiên bản, để lần build sau không ghi đè bản trước.
+// Giữ nguyên file gốc vì lệnh flutter build tìm đúng tên app-release.
+fun Task.keepRelease(output: String) = doLast {
+    copy {
+        from(layout.buildDirectory.file(output))
+        into(rootProject.file("../releases"))
+        rename { "so-thu-chi-${flutter.versionName}+${flutter.versionCode}.${it.substringAfterLast('.')}" }
+    }
+}
+tasks.configureEach {
+    if (name == "bundleRelease") keepRelease("outputs/bundle/release/app-release.aab")
+    // Bản tách theo loại chip có nhiều file, không chép.
+    if (name == "assembleRelease" && !project.hasProperty("split-per-abi")) keepRelease("outputs/apk/release/app-release.apk")
+}
