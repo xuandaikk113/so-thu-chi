@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:drawable="@drawable/splash_pig">
+    <target android:name="coin">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:propertyName="translateY"
+                android:valueFrom="-46" android:valueTo="22"
+                android:startOffset="150" android:duration="650"
+                android:interpolator="@android:interpolator/accelerate_quad" />
+        </aapt:attr>
+    </target>
+</animated-vector>

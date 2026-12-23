@@ -42,6 +42,7 @@ class _AppShellState extends State<AppShell> {
   late final AppLifecycleListener _lifecycle;
   late List<Widget> _screens;
   Locale? _locale;
+  final _built = {0}; // các tab đã dựng
 
   // Giữ nguyên các widget này giữa hai lần đổi tab: tạo mới là cả bốn màn hình dựng lại đúng lúc hiệu ứng bắt đầu.
   void _createScreens() => _screens = [
@@ -72,6 +73,15 @@ class _AppShellState extends State<AppShell> {
   void dispose() {
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  /// Mỗi khung hình dựng một tab, để lần đầu chuyển tab không phải chờ dựng.
+  Future<void> _buildRest() async {
+    for (var i = 1; i < _screens.length; i++) {
+      if (!mounted) return;
+      if (_built.add(i)) setState(() {});
+      await WidgetsBinding.instance.endOfFrame;
+    }
   }
 
   void _resume() {
@@ -110,7 +120,7 @@ class _AppShellState extends State<AppShell> {
             onTap: () {
               FocusScope.of(context).unfocus();
               HapticFeedback.selectionClick();
-              setState(() => _tab = i);
+              setState(() => _built.add(_tab = i));
             },
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -144,7 +154,14 @@ class _AppShellState extends State<AppShell> {
       body: IndexedStack(index: _tab, children: [
         for (final (i, screen) in _screens.indexed)
           // Tab đang ẩn không chạy chuyển động nào, kể cả chữ chuyển màu khi đổi giao diện.
-          TickerMode(enabled: _tab == i, child: Cascade(active: _tab == i, child: screen)),
+          TickerMode(
+            enabled: _tab == i,
+            child: Cascade(
+              active: _tab == i,
+              onOpened: _buildRest,
+              child: _built.contains(i) ? screen : const SizedBox(),
+            ),
+          ),
       ]),
       // Nhường chỗ cho kết quả tìm kiếm khi bàn phím mở.
       bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0

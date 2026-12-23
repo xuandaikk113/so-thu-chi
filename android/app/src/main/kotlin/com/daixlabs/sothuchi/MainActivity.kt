@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.ContentValues
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.os.Bundle
 import android.provider.DocumentsContract
 import android.provider.MediaStore
 import io.flutter.embedding.android.FlutterActivity
@@ -12,10 +14,29 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
 import java.io.FileOutputStream
 import java.io.IOException
+import java.time.Duration
+import java.time.Instant
 import kotlin.concurrent.thread
 
 class MainActivity : FlutterActivity() {
     private var pending: MethodChannel.Result? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        // Giữ màn chờ tới khi đồng xu rơi xong. Ít nhất 150ms: Android báo trễ hơn khung hình đầu,
+        // nên màn chờ mờ đi vừa lúc các thẻ trang chủ nổi lên (Cascade).
+        splashScreen.setOnExitAnimationListener { splash ->
+            val start = splash.iconAnimationStart
+            val length = splash.iconAnimationDuration
+            val left = if (start == null || length == null) 0L
+                else Duration.between(Instant.now(), start.plus(length)).toMillis()
+            val delay = left.coerceIn(150L, 1000L)
+            // Hình động nằm trên lớp riêng, không mờ theo màn chờ.
+            splash.iconView?.animate()?.alpha(0f)?.setStartDelay(delay)?.setDuration(250L)
+            splash.animate().alpha(0f).setStartDelay(delay).setDuration(250L).withEndAction { splash.remove() }
+        }
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)

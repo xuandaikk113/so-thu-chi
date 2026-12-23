@@ -171,8 +171,9 @@ class GradientBar extends AppBar {
 /// Điều khiển hiệu ứng vào của một trang: các [Rise] nổi lên lần lượt, [Grow] lớn dần, đầu trang có vệt sáng lướt qua.
 /// Chạy lại khi [active] bật lên hoặc khi gọi [replay]. Con không bị dựng lại nên giữ vị trí cuộn và chữ đang gõ.
 class Cascade extends StatefulWidget {
-  const Cascade({super.key, required this.active, required this.child});
+  const Cascade({super.key, required this.active, this.onOpened, required this.child});
   final bool active;
+  final VoidCallback? onOpened; // hiệu ứng lúc mở app đã xong hoặc bị ngắt
   final Widget child;
 
   /// [way] là hướng trượt vào: 1 từ phải, -1 từ trái, 0 từ dưới.
@@ -185,7 +186,7 @@ class Cascade extends StatefulWidget {
 }
 
 class _CascadeState extends State<Cascade> with SingleTickerProviderStateMixin {
-  late final _run = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
+  late final AnimationController _run;
   int _way = 0;
 
   void _play(int way) {
@@ -196,7 +197,14 @@ class _CascadeState extends State<Cascade> with SingleTickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    if (widget.active) _run.forward();
+    _run = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
+    if (!widget.active) return;
+    // Đứng yên 400ms đầu: màn chờ của Android còn che, và máy còn bận mở app nên chạy ngay sẽ bị khựng.
+    _run
+        .animateTo(1, duration: const Duration(milliseconds: 1200), curve: const Interval(1 / 3, 1))
+        .whenCompleteOrCancel(() {
+      if (mounted) widget.onOpened?.call();
+    });
   }
 
   @override
