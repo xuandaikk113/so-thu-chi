@@ -1,16 +1,16 @@
 <vi>
-Phiên bản 1.4.0
+Phiên bản 1.5.0
 
-• Mới: màn hình mở app có heo đất và đồng xu rơi
-• Mới: Danh mục xuất hiện nhiều trong Phân tích, 5 danh mục bạn ghi thường xuyên nhất (thay cho lịch chi tiêu)
-• Nhịp chi tiêu rõ hơn: có điểm ở từng ngày có khoản, từng thứ trong tuần, từng tháng trong năm
-• Mở app, tìm kiếm, gõ ghi chú và lưu khoản mượt hơn, nhất là khi sổ có nhiều khoản
+• Mới: xếp kết quả Tìm kiếm theo số tiền, cao → thấp hoặc thấp → cao
+• Chuyển tab, đổi tháng và lọc Chi/Thu mượt hơn, kể cả khi bấm nhanh
+• Mở app: Trang chủ hiện sẵn ngay khi màn hình chờ mờ đi
+• Màn Tìm kiếm gọn hơn: nút chọn thời gian chỉ còn biểu tượng lịch
 </vi>
 <en-US>
-Version 1.4.0
+Version 1.5.0
 
-• New: opening screen with a piggy bank and a falling coin
-• New: Most frequent categories in Analysis, the 5 you record most often (replaces the spending calendar)
-• Clearer spending pace chart, with a point for each day with entries, each weekday or each month
-• Smoother app start, search, note typing and saving, especially with many entries
+• New: sort Search results by amount, high → low or low → high
+• Smoother tab switching, month changes and Expense/Income filters, even with quick taps
+• App start: Home is ready as soon as the opening screen fades
+• Tidier Search: the date filter is now just a calendar icon
 </en-US>
