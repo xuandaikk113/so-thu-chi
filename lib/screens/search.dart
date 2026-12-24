@@ -23,6 +23,7 @@ class _SearchScreenState extends State<SearchScreen> {
   Kind? _kind;
   Set<int> _categoryIds = {};
   DateTimeRange? _range;
+  bool? _ascending; // xếp theo tiền; null là theo ngày
 
   AppStore get _store => widget.store;
 
@@ -63,7 +64,8 @@ class _SearchScreenState extends State<SearchScreen> {
           // Danh mục có thể đã bị xóa hoặc thay bởi khôi phục dữ liệu.
           final ids = _categoryIds.where(_store.categories.containsKey).toSet();
           final range = _range;
-          final found = search(
+          final ascending = _ascending;
+          final matches = search(
               _store.records,
               _store.categories,
               SearchFilter(
@@ -73,6 +75,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 from: range == null ? null : isoDate(range.start),
                 to: range == null ? null : isoDate(range.end),
               ));
+          final found = ascending == null ? matches : byAmount(matches, ascending: ascending);
           int total(Kind k) => sumOf(found.where((r) => _store.categories[r.categoryId]!.kind == k));
           return Scaffold(
             appBar: GradientBar(
@@ -122,6 +125,23 @@ class _SearchScreenState extends State<SearchScreen> {
                         label: Text(tr('Categories', 'Danh mục')),
                         onPressed: _pickCategories,
                       ),
+                      // Đứng trước các danh mục đã chọn để luôn nằm trong màn hình.
+                      InputChip(
+                        avatar: Icon(switch (ascending) {
+                          null => PhosphorIconsRegular.arrowsDownUp,
+                          false => PhosphorIconsRegular.sortDescending,
+                          true => PhosphorIconsRegular.sortAscending,
+                        }),
+                        label: Text(switch (ascending) {
+                          null => tr('Amount', 'Số tiền'),
+                          false => tr('High → low', 'Cao → thấp'),
+                          true => tr('Low → high', 'Thấp → cao'),
+                        }),
+                        tooltip: tr('Sort by amount', 'Xếp theo số tiền'),
+                        onPressed: () => setState(() => _ascending = ascending == false),
+                        deleteButtonTooltipMessage: tr('Sort by date', 'Xếp theo ngày'),
+                        onDeleted: ascending == null ? null : () => setState(() => _ascending = null),
+                      ),
                       for (final id in ids)
                         InputChip(
                           avatar: CategoryIcon(_store.categories[id]!, size: 24),
@@ -131,9 +151,12 @@ class _SearchScreenState extends State<SearchScreen> {
                           onDeleted: () => setState(() => _categoryIds = {...ids}..remove(id)),
                         ),
                       InputChip(
-                        avatar: const Icon(PhosphorIconsRegular.calendarBlank),
-                        label: Text(
-                            range == null ? tr('Date', 'Thời gian') : '${fullDate(range.start)} – ${fullDate(range.end)}'),
+                        avatar: range == null ? null : const Icon(PhosphorIconsRegular.calendarBlank),
+                        // Chưa chọn thì chỉ có icon; chọn rồi phải hiện khoảng ngày đang lọc.
+                        label: range == null
+                            ? const Icon(PhosphorIconsRegular.calendarBlank, size: 18)
+                            : Text('${fullDate(range.start)} – ${fullDate(range.end)}'),
+                        tooltip: tr('Date', 'Thời gian'),
                         onPressed: _pickRange,
                         deleteButtonTooltipMessage: tr('Remove filter', 'Bỏ lọc'),
                         onDeleted: range == null ? null : () => setState(() => _range = null),
