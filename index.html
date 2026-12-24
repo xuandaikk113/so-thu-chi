@@ -6,6 +6,24 @@
   <meta name="color-scheme" content="light">
   <meta name="description" content="Chính sách quyền riêng tư của ứng dụng Sổ Thu Chi, phát triển bởi DaiX Labs.">
   <title>Chính sách quyền riêng tư | Sổ Thu Chi</title>
+  <script>
+    // Ngôn ngữ theo #vi / #en trên địa chỉ, không có thì theo trình duyệt. Không lưu gì trên máy người xem.
+    function showLanguage() {
+      const chosen = location.hash.slice(1);
+      const lang = ['vi', 'en'].includes(chosen) ? chosen : navigator.language.startsWith('vi') ? 'vi' : 'en';
+      const page = document.documentElement;
+      page.lang = lang;
+      page.classList.add('js');
+      document.title = lang === 'vi' ? 'Chính sách quyền riêng tư | Sổ Thu Chi' : 'Privacy Policy | Sổ Thu Chi';
+      for (const a of document.querySelectorAll('.languages a')) {
+        if (a.hash === '#' + lang) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      }
+    }
+    showLanguage();
+    addEventListener('hashchange', showLanguage);
+    addEventListener('DOMContentLoaded', showLanguage);
+  </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2218%2018%2072%2072%22%3E%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%2272%22%20height%3D%2272%22%20rx%3D%2215%22%20fill%3D%22%23FFF4D6%22%2F%3E%3Cpath%20d%3D%22M54%2024%20a10%2010%200%201%200%200.01%200Z%22%20fill%3D%22%23FFC93C%22%2F%3E%0A%3Cpath%20d%3D%22M54%2027.2%20a6.8%206.8%200%201%200%200.01%200Z%22%20fill%3D%22%23F4A71D%22%2F%3E%0A%3Cpath%20d%3D%22M52.2%2030.4%20H53.7%20a3.6%203.6%200%200%201%200%207.2%20H52.2Z%20M50.5%2034%20H54.2%22%20fill%3D%22none%22%20stroke%3D%22%23FFF3C4%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M41%2072%20V80%20a2.5%202.5%200%200%200%202.5%202.5%20H47.500%20a2.5%202.5%200%200%200%202.500%20-2.500%20V74Z%20M61%2074%20V80%20a2.500%202.500%200%200%200%202.500%202.500%20H67.500%20a2.500%202.500%200%200%200%202.500%20-2.500%20V70Z%22%20fill%3D%22%23D9517A%22%2F%3E%0A%3Cpath%20d%3D%22M77%2056%20q6%200%205.500%20-5.500%22%20fill%3D%22none%22%20stroke%3D%22%23D9517A%22%20stroke-width%3D%222.600%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M55%2041%20C70%2041%2079%2048.500%2079%2059.500%20C79%2070.500%2069%2077.500%2055%2077.500%20C46%2077.500%2039%2074.500%2035%2069.500%20H30.500%20a3%203%200%200%201%20-3%20-3%20V58.500%20a3%203%200%200%201%203%20-3%20H33%20C36%2046.500%2044.500%2041%2055%2041Z%22%20fill%3D%22%23F2789F%22%2F%3E%0A%3Cpath%20d%3D%22M38%2050.500%20L36.500%2041.500%20a1.500%201.500%200%200%201%202.200%20-1.500%20L48.500%2045Z%22%20fill%3D%22%23D9517A%22%2F%3E%0A%3Cpath%20d%3D%22M47.500%2045.600%20H61%22%20stroke%3D%22%23A93458%22%20stroke-width%3D%222.600%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M40%2056%20a2.100%202.100%200%201%200%200.010%200Z%22%20fill%3D%22%235A1B31%22%2F%3E%0A%3Cpath%20d%3D%22M31%2061%20V64.500%22%20stroke%3D%22%23A93458%22%20stroke-width%3D%221.800%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
   <style>
     :root {
@@ -36,6 +54,31 @@
       margin: 0 auto;
       padding: 40px 0;
     }
+
+    /* Tắt JavaScript thì hiện cả hai ngôn ngữ. */
+    .js[lang="vi"] [lang="en"], .js[lang="en"] [lang="vi"] { display: none; }
+
+    .languages {
+      display: flex;
+      width: fit-content;
+      margin: 0 0 14px auto;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--cream);
+    }
+
+    .languages a {
+      min-width: 56px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      color: var(--ink);
+      font-weight: 700;
+      line-height: 1.5;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .languages a[aria-current] { color: var(--brand); background: var(--ink); }
 
     .hero {
       display: grid;
@@ -128,17 +171,31 @@
 </head>
 <body>
   <main>
+    <nav class="languages" aria-label="Ngôn ngữ / Language">
+      <a href="#en" hreflang="en" aria-label="English">EN</a>
+      <a href="#vi" hreflang="vi" aria-label="Tiếng Việt">VI</a>
+    </nav>
+
     <header class="hero">
-      <div>
+      <div lang="vi">
         <p class="app">Sổ Thu Chi</p>
         <h1>Chính sách quyền riêng tư</h1>
         <p class="lede">
           Sổ thu chi của bạn nằm trên điện thoại của bạn. App không có tài khoản, không kết nối Internet
           và không gửi dữ liệu đi đâu.
         </p>
-        <span class="updated">Cập nhật: 23/12/2026</span>
+        <span class="updated">Cập nhật: 24/12/2026</span>
       </div>
-      <svg viewBox="18 18 72 72" role="img" aria-label="Biểu tượng Sổ Thu Chi"><path d="M54 24 a10 10 0 1 0 0.01 0Z" fill="#FFC93C"/>
+      <div lang="en">
+        <p class="app">Sổ Thu Chi</p>
+        <h1>Privacy Policy</h1>
+        <p class="lede">
+          Your records stay on your phone. The app has no accounts, does not connect to the internet
+          and does not send your data anywhere.
+        </p>
+        <span class="updated">Updated: 24 December 2026</span>
+      </div>
+      <svg viewBox="18 18 72 72" aria-hidden="true"><path d="M54 24 a10 10 0 1 0 0.01 0Z" fill="#FFC93C"/>
 <path d="M54 27.2 a6.8 6.8 0 1 0 0.01 0Z" fill="#F4A71D"/>
 <path d="M52.2 30.4 H53.7 a3.6 3.6 0 0 1 0 7.2 H52.2Z M50.5 34 H54.2" fill="none" stroke="#FFF3C4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M41 72 V80 a2.5 2.5 0 0 0 2.5 2.5 H47.500 a2.5 2.5 0 0 0 2.500 -2.500 V74Z M61 74 V80 a2.500 2.500 0 0 0 2.500 2.500 H67.500 a2.500 2.500 0 0 0 2.500 -2.500 V70Z" fill="#D9517A"/>
@@ -150,6 +207,7 @@
 <path d="M31 61 V64.500" stroke="#A93458" stroke-width="1.800" stroke-linecap="round"/></svg>
     </header>
 
+    <div lang="vi">
     <ul class="grid" aria-label="Điểm chính">
       <li>Dữ liệu chỉ lưu trên máy</li>
       <li>Không cần quyền Internet</li>
@@ -171,7 +229,7 @@
         <li>Các khoản thu và chi: số tiền, ngày, ghi chú và danh mục.</li>
         <li>Danh mục: tên, icon, màu và thứ tự.</li>
         <li>Cài đặt sao lưu: bật hay tắt, chu kỳ và thời điểm sao lưu gần nhất.</li>
-        <li>Giao diện bạn chọn: sáng, tối hoặc theo hệ thống.</li>
+        <li>Giao diện (sáng, tối hoặc theo hệ thống) và ngôn ngữ bạn chọn.</li>
       </ul>
       <p>
         Dữ liệu này nằm trong bộ nhớ riêng của ứng dụng trên thiết bị. Gợi ý, tìm kiếm, thống kê và phân tích
@@ -251,18 +309,114 @@
       </p>
     </section>
 
-    <section lang="en">
-      <h2>English summary</h2>
+    <footer>Chính sách có hiệu lực từ ngày 22/12/2026, cập nhật ngày 24/12/2026. © DaiX Labs</footer>
+    </div>
+
+    <div lang="en">
+    <ul class="grid" aria-label="Key points">
+      <li>Data is stored only on your device</li>
+      <li>No internet permission</li>
+      <li>No ads, no tracking</li>
+    </ul>
+
+    <section>
+      <h2>Introduction</h2>
       <p>
-        So Thu Chi is an offline personal expense tracker by DaiX Labs. Everything you enter is stored only on your
-        device. The app has no internet permission, accounts, ads or analytics, and DaiX Labs never receives your
-        data. An unencrypted backup file is saved to <code>Download/SoThuChi</code> on the device; you can turn this
-        off in Settings. To delete all data, uninstall the app and delete that folder. If you install the app from
-        Google Play, Google may process installation and crash data under its own privacy policy.
+        Sổ Thu Chi (the “app”) is developed by DaiX Labs. This policy explains what the app stores,
+        where it is stored and how you control that data.
       </p>
     </section>
 
-    <footer>Chính sách có hiệu lực từ ngày 22/12/2026, cập nhật ngày 23/12/2026. © DaiX Labs</footer>
+    <section>
+      <h2>Data the app stores</h2>
+      <p>The app stores only what you enter or set yourself:</p>
+      <ul>
+        <li>Income and expense entries: amount, date, note and category.</li>
+        <li>Categories: name, icon, color and order.</li>
+        <li>Backup settings: on or off, how often, and the time of the last backup.</li>
+        <li>The appearance (light, dark or system) and language you choose.</li>
+      </ul>
+      <p>
+        This data is kept in the app's private storage on your device. Suggestions, search, statistics and analysis
+        are all worked out on the device. <strong>DaiX Labs does not receive and cannot see your data.</strong>
+      </p>
+    </section>
+
+    <section>
+      <h2>Backup file</h2>
+      <p>
+        So that you do not lose your data when you uninstall the app, the app writes a backup file to the
+        <code>Download/SoThuChi</code> folder on your device. Automatic backup is on by default, and you can
+        turn it off in Settings.
+      </p>
+      <ul>
+        <li>
+          The file is <strong>not encrypted</strong>. Anyone who can open your device's storage, or any app you
+          allow to access files, may be able to read it.
+        </li>
+        <li>The file remains after you uninstall the app. To remove it completely, you need to delete it yourself.</li>
+        <li>If you copy the file elsewhere, such as to a cloud service, that service's policy applies.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Device permissions</h2>
+      <p>
+        The app does not ask you for any permissions: no internet, location, contacts, camera, microphone
+        or notifications.
+      </p>
+      <p>
+        When you restore data, you choose the file yourself in Android's file picker, and the app reads only that file.
+      </p>
+    </section>
+
+    <section>
+      <h2>Data sharing and third parties</h2>
+      <p>
+        The app does not sell or share your data, and contains no advertising or behavior analytics tools.
+      </p>
+      <p>
+        If you install the app from Google Play, Google may collect information about installs and crashes under
+        the <a href="https://policies.google.com/privacy?hl=en">Google Privacy Policy</a>.
+        Google may provide DaiX Labs with statistics and technical error reports from this source.
+      </p>
+    </section>
+
+    <section>
+      <h2>Your control</h2>
+      <ul>
+        <li>Edit or delete any entry at any time in the app.</li>
+        <li>Turn off automatic backup, or change how often it runs, in Settings.</li>
+        <li>
+          Delete all data: uninstall the app, then delete the <code>Download/SoThuChi</code> folder.
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Children</h2>
+      <p>
+        The app is not directed at children under 13, and DaiX Labs does not collect personal information from children.
+      </p>
+    </section>
+
+    <section>
+      <h2>Changes to this policy</h2>
+      <p>
+        When this policy changes, the new version will be posted on this page with its update date.
+      </p>
+    </section>
+
+    <section>
+      <h2>Contact</h2>
+      <p>
+        If you have questions about this policy, contact DaiX Labs at
+        <a href="mailto:nguyenvoxuandaikk113@gmail.com">nguyenvoxuandaikk113@gmail.com</a>.
+      </p>
+    </section>
+
+    <footer>Effective from 22 December 2026, updated 24 December 2026. © DaiX Labs</footer>
+    </div>
   </main>
 </body>
 </html>
