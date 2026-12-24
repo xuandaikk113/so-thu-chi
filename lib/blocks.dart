@@ -58,7 +58,6 @@ class _BlockState extends State<Block> with SingleTickerProviderStateMixin {
             decoration: BoxDecoration(
               color: widget.edge ?? (widget.brand ? c.brandEdge : c.edge),
               borderRadius: radius,
-              boxShadow: [BoxShadow(color: c.shadow, blurRadius: 6, offset: const Offset(0, 3))],
             ),
           ),
         ),
@@ -110,11 +109,12 @@ class OnBrand extends StatelessWidget {
       );
 }
 
+/// Bóng sắc nét, không làm nhòe: bóng nhòe phải vẽ lại từng khung hình lúc cuộn và lúc mở trang.
 BoxDecoration cardDecoration(BuildContext context, {bool brand = false}) => BoxDecoration(
       color: brand ? null : context.colors.card,
       gradient: brand ? brandGradient : null,
       borderRadius: BorderRadius.circular(20),
-      boxShadow: [BoxShadow(color: context.colors.shadow, blurRadius: 14, offset: const Offset(0, 5))],
+      boxShadow: [BoxShadow(color: context.colors.shadow, offset: const Offset(0, 3))],
     );
 
 class SoftCard extends StatelessWidget {
@@ -165,12 +165,11 @@ class GradientBar extends AppBar {
         );
 }
 
-/// Điều khiển hiệu ứng vào của một trang: các [Rise] nổi lên lần lượt, [Grow] lớn dần, đầu trang có vệt sáng lướt qua.
+/// Điều khiển hiệu ứng vào của một trang: các [Rise] trượt vào, [Grow] lớn dần, đầu trang có vệt sáng lướt qua.
 /// Chạy lại khi [active] bật lên hoặc khi gọi [replay]. Con không bị dựng lại nên giữ vị trí cuộn và chữ đang gõ.
 class Cascade extends StatefulWidget {
-  const Cascade({super.key, required this.active, this.onOpened, required this.child});
+  const Cascade({super.key, required this.active, required this.child});
   final bool active;
-  final VoidCallback? onOpened; // hiệu ứng lúc mở app đã xong hoặc bị ngắt
   final Widget child;
 
   /// [way] là hướng trượt vào: 1 từ phải, -1 từ trái, 0 từ dưới.
@@ -194,14 +193,8 @@ class _CascadeState extends State<Cascade> with SingleTickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _run = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
-    if (!widget.active) return;
-    // Đứng yên 400ms đầu: màn chờ của Android còn che, và máy còn bận mở app nên chạy ngay sẽ bị khựng.
-    _run
-        .animateTo(1, duration: const Duration(milliseconds: 1200), curve: const Interval(1 / 3, 1))
-        .whenCompleteOrCancel(() {
-      if (mounted) widget.onOpened?.call();
-    });
+    // Trang đầu tiên hiện sẵn: lúc mở app máy còn bận, chạy hiệu ứng sẽ bị khựng.
+    _run = AnimationController(vsync: this, duration: const Duration(milliseconds: 600), value: 1);
   }
 
   @override
@@ -220,7 +213,8 @@ class _CascadeState extends State<Cascade> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// Phần tử thứ [order] trong chuỗi nổi lên. Ngoài [Cascade] thì đứng yên.
+/// Trượt vào theo [Cascade]: từ dưới thì cả trang cùng lúc, từ bên cạnh thì lần lượt theo [order]. Ngoài [Cascade] thì đứng yên.
+/// Không mờ dần: mỗi [Opacity] là một lớp vẽ riêng, nhiều thẻ cùng lúc thì bị khựng.
 class Rise extends StatelessWidget {
   const Rise({super.key, required this.order, required this.child});
   final int order;
@@ -230,19 +224,16 @@ class Rise extends StatelessWidget {
   Widget build(BuildContext context) {
     final cascade = Cascade._of(context);
     if (cascade == null) return child;
-    final start = (order * 0.09).clamp(0.0, 0.45);
-    final curve = Interval(start, start + 0.55, curve: Curves.easeOutCubic);
     return AnimatedBuilder(
       animation: cascade._run,
       child: child,
       builder: (_, child) {
-        final v = curve.transform(cascade._run.value), left = 1 - v, way = cascade._way;
-        return Opacity(
-          opacity: v,
-          child: Transform.translate(
-            offset: way == 0 ? Offset(0, 48 * left) : Offset(way * 90 * left, 0),
-            child: Transform.scale(scale: 1 - 0.06 * left, child: child),
-          ),
+        final way = cascade._way;
+        final start = way == 0 ? 0.0 : (order * 0.09).clamp(0.0, 0.45);
+        final left = 1 - Interval(start, start + 0.55, curve: Curves.easeOutCubic).transform(cascade._run.value);
+        return Transform.translate(
+          offset: way == 0 ? Offset(0, 24 * left) : Offset(way * 90 * left, 0),
+          child: Transform.scale(scale: 1 - 0.03 * left, child: child),
         );
       },
     );

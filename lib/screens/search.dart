@@ -95,7 +95,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   ),
             ),
             // Bộ lọc cuộn đi cùng kết quả, để màn thấp hoặc đang mở bàn phím không bị tràn.
-            body: CustomScrollView(
+            body: Rise(order: 0, child: CustomScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               slivers: [
                 SliverToBoxAdapter(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -160,12 +160,12 @@ class _SearchScreenState extends State<SearchScreen> {
                       decoration: cardDecoration(context),
                       sliver: SliverList.builder(
                         itemCount: found.length,
-                        itemBuilder: (_, i) => Rise(order: i, child: RecordTile(found[i], _store, showDate: true)),
+                        itemBuilder: (_, i) => RecordTile(found[i], _store, showDate: true),
                       ),
                     ),
                   ),
               ],
-            ),
+            )),
           );
         },
       );

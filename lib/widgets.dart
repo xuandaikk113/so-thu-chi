@@ -227,7 +227,7 @@ class Segments<T> extends StatelessWidget {
                   color: onGradient ? const Color(0xFFFFF8EF) : null,
                   gradient: onGradient ? null : brandGradient,
                   borderRadius: BorderRadius.circular(12),
-                  boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 4, offset: Offset(0, 2))],
+                  boxShadow: const [BoxShadow(color: Color(0x33000000), offset: Offset(0, 2))],
                 ),
               ),
             ),
@@ -285,19 +285,16 @@ class Stat extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: const TextStyle(fontSize: 13))),
-            // Số mới cuộn lên thay số cũ.
+            // Số mới đẩy số cũ lên. Không mờ dần: mỗi số mờ là một lớp vẽ riêng, bấm nhanh thì bị khựng.
             ClipRect(
               child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 450),
+                duration: const Duration(milliseconds: 250),
                 switchInCurve: Curves.easeOutCubic,
                 switchOutCurve: Curves.easeInCubic,
                 layoutBuilder: (now, old) => Stack(alignment: Alignment.centerLeft, children: [...old, ?now]),
-                transitionBuilder: (child, a) => FadeTransition(
-                  opacity: a,
-                  child: SlideTransition(
-                      position: a.drive(Tween(begin: Offset(0, child.key == ValueKey(value) ? 0.9 : -0.9), end: Offset.zero)),
-                      child: child),
-                ),
+                transitionBuilder: (child, a) => SlideTransition(
+                    position: a.drive(Tween(begin: Offset(0, child.key == ValueKey(value) ? 1 : -1), end: Offset.zero)),
+                    child: child),
                 child: FittedBox(
                   key: ValueKey(value),
                   fit: BoxFit.scaleDown,

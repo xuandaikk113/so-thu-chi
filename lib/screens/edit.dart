@@ -180,7 +180,7 @@ class _EditScreenState extends State<EditScreen> {
               decoration: BoxDecoration(
                 color: context.colors.soft,
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-                boxShadow: [BoxShadow(color: context.colors.shadow, blurRadius: 14, offset: const Offset(0, -4))],
+                boxShadow: [BoxShadow(color: context.colors.shadow, offset: const Offset(0, -2))],
               ),
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),

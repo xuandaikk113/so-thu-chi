@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -40,6 +41,7 @@ class _AppShellState extends State<AppShell> {
   int _tab = 0;
   String _today = isoDate(clock());
   late final AppLifecycleListener _lifecycle;
+  late final Timer _rest;
   late List<Widget> _screens;
   Locale? _locale;
   final _built = {0}; // các tab đã dựng
@@ -66,22 +68,25 @@ class _AppShellState extends State<AppShell> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: _resume);
+    // Khung hình đầu cách màn chờ biến mất khoảng 550ms.
+    _rest = Timer.periodic(const Duration(milliseconds: 700), (_) => _buildRest());
     WidgetsBinding.instance.addPostFrameCallback((_) => _backup());
   }
 
   @override
   void dispose() {
     _lifecycle.dispose();
+    _rest.cancel();
     super.dispose();
   }
 
-  /// Mỗi khung hình dựng một tab, để lần đầu chuyển tab không phải chờ dựng.
-  Future<void> _buildRest() async {
+  /// Dựng trước từng tab một lúc màn hình đứng yên, để lần đầu chuyển tab không phải chờ dựng.
+  void _buildRest() {
+    if (WidgetsBinding.instance.transientCallbackCount > 0) return;
     for (var i = 1; i < _screens.length; i++) {
-      if (!mounted) return;
-      if (_built.add(i)) setState(() {});
-      await WidgetsBinding.instance.endOfFrame;
+      if (_built.add(i)) return setState(() {});
     }
+    _rest.cancel();
   }
 
   void _resume() {
@@ -127,8 +132,8 @@ class _AppShellState extends State<AppShell> {
               children: [
                 AnimatedScale(
                   scale: on ? 1.18 : 1,
-                  duration: const Duration(milliseconds: 600),
-                  curve: on ? Curves.elasticOut : Curves.easeOut,
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOut,
                   child: Icon(on ? active : icon, color: on ? context.scheme.primary : c.muted),
                 ),
                 const SizedBox(height: 2),
@@ -156,11 +161,7 @@ class _AppShellState extends State<AppShell> {
           // Tab đang ẩn không chạy chuyển động nào, kể cả chữ chuyển màu khi đổi giao diện.
           TickerMode(
             enabled: _tab == i,
-            child: Cascade(
-              active: _tab == i,
-              onOpened: _buildRest,
-              child: _built.contains(i) ? screen : const SizedBox(),
-            ),
+            child: Cascade(active: _tab == i, child: _built.contains(i) ? screen : const SizedBox()),
           ),
       ]),
       // Nhường chỗ cho kết quả tìm kiếm khi bàn phím mở.
@@ -170,7 +171,7 @@ class _AppShellState extends State<AppShell> {
               decoration: BoxDecoration(
                 color: c.card,
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-                boxShadow: [BoxShadow(color: c.shadow, blurRadius: 16, offset: const Offset(0, -4))],
+                boxShadow: [BoxShadow(color: c.shadow, offset: const Offset(0, -2))],
               ),
               child: Material(
                 type: MaterialType.transparency,
@@ -180,7 +181,7 @@ class _AppShellState extends State<AppShell> {
                     child: Stack(children: [
                       // Vạch sáng trượt tới tab đang mở; ô giữa là nút (+).
                       AnimatedAlign(
-                        duration: const Duration(milliseconds: 450),
+                        duration: const Duration(milliseconds: 250),
                         curve: Curves.easeOutQuart,
                         alignment: Alignment(-1 + (_tab < 2 ? _tab : _tab + 1) / 2, -1),
                         child: FractionallySizedBox(
