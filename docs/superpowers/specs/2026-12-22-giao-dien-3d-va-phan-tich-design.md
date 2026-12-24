@@ -91,7 +91,7 @@ gradient, bóng đổ và vài animation ngầm định; thư viện neumorphism
 - Vuốt/nút Back của Android vẫn hoạt động như cũ.
 
 **Cập nhật sau khi người dùng xem bản đầu** ("chưa lung linh, chưa mượt"), thay cho các dòng tương ứng trong bảng trên:
-đổi tab, tháng, kỳ thì các thẻ nổi lên lần lượt trong 800ms và một vệt sáng lướt qua đầu trang; biểu đồ mọc lên cùng lúc; số tổng cuộn sang số mới (450ms);
+đổi tab, tháng, kỳ thì các thẻ trượt vào trong 600ms và một vệt sáng lướt qua đầu trang (đổi tab thì mọi thẻ trượt cùng lúc; không mờ dần, để không bị khựng); mở app thì Trang chủ hiện sẵn; biểu đồ mọc lên cùng lúc; số mới đẩy số cũ lên (250ms, không mờ dần); bóng thẻ sắc nét, không làm nhòe;
 trang con trượt trọn màn hình (450ms, đóng 320ms); màn Thêm lan ra thành vòng tròn từ nút (+); nút khối nảy như lò xo và rung nhẹ.
 
 ### Sắp xếp ở Trang chủ (người dùng yêu cầu)

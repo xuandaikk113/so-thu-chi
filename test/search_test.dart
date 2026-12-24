@@ -45,6 +45,22 @@ void main() {
     expect(find.byType(RecordTile), findsOneWidget, reason: 'đổi loại thì bỏ danh mục khác loại');
   });
 
+  testWidgets('xếp theo tiền: cao → thấp, chạm nữa thì thấp → cao, bấm x về theo ngày', (t) async {
+    await add(t, 'vừa', 'Xăng xe', 50000, '2026-12-03');
+    await add(t, 'nhỏ', 'Xăng xe', 20000, '2026-12-02');
+    await add(t, 'lớn', 'Xăng xe', 90000, '2026-12-01');
+    await show(t, SearchScreen(store: store));
+    List<String> order() => t.widgetList<RecordTile>(find.byType(RecordTile)).map((r) => r.record.note).toList();
+    expect(order(), ['vừa', 'nhỏ', 'lớn']);
+    await tap(t, find.text('Số tiền'));
+    expect(order(), ['lớn', 'vừa', 'nhỏ']);
+    await tap(t, find.text('Cao → thấp'));
+    expect(order(), ['nhỏ', 'vừa', 'lớn']);
+    await tap(t, find.byTooltip('Xếp theo ngày'));
+    expect(order(), ['vừa', 'nhỏ', 'lớn']);
+    expect(find.text('Số tiền'), findsOneWidget);
+  });
+
   testWidgets('sửa rồi quay lại, đổi tab: giữ từ khóa', (t) async {
     await data(t);
     await show(t, AppShell(store: store));

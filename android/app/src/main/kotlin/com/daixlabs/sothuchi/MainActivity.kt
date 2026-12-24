@@ -24,8 +24,7 @@ class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
-        // Giữ màn chờ tới khi đồng xu rơi xong. Ít nhất 150ms: Android báo trễ hơn khung hình đầu,
-        // nên màn chờ mờ đi vừa lúc các thẻ trang chủ nổi lên (Cascade).
+        // Giữ màn chờ tới khi đồng xu đầu tiên rơi xong. Ít nhất 150ms để Trang chủ kịp vẽ ổn định bên dưới.
         splashScreen.setOnExitAnimationListener { splash ->
             val start = splash.iconAnimationStart
             val length = splash.iconAnimationDuration
