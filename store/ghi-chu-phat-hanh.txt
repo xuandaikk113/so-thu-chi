@@ -1,10 +1,10 @@
 <vi>
-Phiên bản 1.5.1
+Phiên bản 1.5.2
 
-• Vuốt để xóa một khoản giờ sẽ hỏi lại trước, tránh trượt tay xóa nhầm. Xóa rồi vẫn có nút Hoàn tác
+• Mở app: đồng xu luôn rơi hẳn vào heo đất rồi mới vào Trang chủ, không còn bị cắt ngang trên máy chạy nhanh
 </vi>
 <en-US>
-Version 1.5.1
+Version 1.5.2
 
-• Swiping to delete an entry now asks first, so a slip of the finger won't remove it. Undo is still there afterwards
+• App start: the coin now always drops all the way into the piggy bank before Home appears, no longer cut short on fast phones
 </en-US>
