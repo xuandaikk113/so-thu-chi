@@ -12,7 +12,7 @@ void main() {
 
   testWidgets('đổi tab không dựng lại các màn hình, đổi ngôn ngữ thì có', (t) async {
     await show(t, AppShell(store: store));
-    await t.pump(const Duration(milliseconds: 700)); // tab Thống kê được dựng sau
+    await t.pump(const Duration(milliseconds: 1000)); // tab Thống kê được dựng sau
     final home = find.byType(HomeScreen, skipOffstage: false), stats = find.byType(StatsScreen, skipOffstage: false);
     final before = (t.widget(home), t.widget(stats));
     await tap(t, find.text('Thống kê'));

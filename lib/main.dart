@@ -68,8 +68,8 @@ class _AppShellState extends State<AppShell> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: _resume);
-    // Khung hình đầu cách màn chờ biến mất khoảng 550ms.
-    _rest = Timer.periodic(const Duration(milliseconds: 700), (_) => _buildRest());
+    // Khung hình đầu cách màn chờ biến mất khoảng 650ms khi app mở nhanh.
+    _rest = Timer.periodic(const Duration(milliseconds: 1000), (_) => _buildRest());
     WidgetsBinding.instance.addPostFrameCallback((_) => _backup());
   }
 

@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Đồng xu rơi lặp lại tới khi app sẵn sàng, để màn chờ không đứng hình. -->
+<!-- Đồng xu rơi lặp lại tới khi app sẵn sàng, để màn chờ không đứng hình.
+     Mỗi vòng 1000ms: rơi 650ms rồi nằm yên sau lưng heo, để màn chờ mờ đi (250ms) mà không có đồng xu mới.
+     Đổi thời gian ở đây thì đổi cả FIRST_LANDING và COIN_LOOP trong MainActivity. -->
 <animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:drawable="@drawable/splash_pig">
@@ -8,9 +10,12 @@
             <objectAnimator
                 android:propertyName="translateY"
                 android:valueFrom="-46" android:valueTo="22"
-                android:startOffset="150" android:duration="650"
-                android:repeatCount="infinite"
-                android:interpolator="@android:interpolator/accelerate_quad" />
+                android:startOffset="150" android:duration="1000"
+                android:repeatCount="infinite">
+                <aapt:attr name="android:interpolator">
+                    <pathInterpolator android:pathData="M0 0 C0.2167 0 0.4333 0.3333 0.65 1 L1 1" />
+                </aapt:attr>
+            </objectAnimator>
         </aapt:attr>
     </target>
 </animated-vector>

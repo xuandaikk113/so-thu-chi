@@ -24,13 +24,15 @@ class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
-        // Giữ màn chờ tới khi đồng xu đầu tiên rơi xong. Ít nhất 150ms để Trang chủ kịp vẽ ổn định bên dưới.
+        // Giữ màn chờ tới lúc một đồng xu vừa rơi xong. Ít nhất 150ms để Trang chủ kịp vẽ ổn định bên dưới.
         splashScreen.setOnExitAnimationListener { splash ->
-            val start = splash.iconAnimationStart
-            val length = splash.iconAnimationDuration
-            val left = if (start == null || length == null) 0L
-                else Duration.between(Instant.now(), start.plus(length)).toMillis()
-            val delay = left.coerceIn(150L, 1000L)
+            val now = Instant.now()
+            // Không dùng iconAnimationDuration: có máy Android 13 báo 0. Thiếu giờ bắt đầu (null hoặc mốc 1970) thì coi như hình động vừa chạy.
+            val start = splash.iconAnimationStart?.takeIf { it > Instant.EPOCH } ?: now
+            val elapsed = Duration.between(start, now).toMillis().coerceAtLeast(0L)
+            val ready = maxOf(elapsed + 150L, FIRST_LANDING)
+            val delay = if (splash.iconView == null) 150L
+                else ready - elapsed + Math.floorMod(FIRST_LANDING - ready, COIN_LOOP)
             // Hình động nằm trên lớp riêng, không mờ theo màn chờ.
             splash.iconView?.animate()?.alpha(0f)?.setStartDelay(delay)?.setDuration(250L)
             splash.animate().alpha(0f).setStartDelay(delay).setDuration(250L).withEndAction { splash.remove() }
@@ -142,6 +144,10 @@ class MainActivity : FlutterActivity() {
 
     private companion object {
         const val FOLDER = "Download/SoThuChi/"
+
+        // Khớp với splash_animated.xml, tính bằng mili giây.
+        const val FIRST_LANDING = 800L
+        const val COIN_LOOP = 1000L
         const val PICK = 1
         const val MAX_BYTES = 50L * 1024 * 1024
     }

@@ -26,7 +26,7 @@ void main() {
     expect(built(), 0);
     expect(t.hasRunningAnimations, isFalse);
     for (var n = 1; n <= others.length; n++) {
-      await t.pump(const Duration(milliseconds: 700));
+      await t.pump(const Duration(milliseconds: 1000));
       expect(built(), n);
     }
   });
@@ -39,7 +39,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 150));
     expect(screen(StatsScreen), findsNothing);
     await t.pumpAndSettle();
-    await t.pump(const Duration(milliseconds: 700));
+    await t.pump(const Duration(milliseconds: 1000));
     expect(screen(StatsScreen), findsOneWidget);
   });
 
