@@ -1,16 +1,10 @@
 <vi>
-Phiên bản 1.5.0
+Phiên bản 1.5.1
 
-• Mới: xếp kết quả Tìm kiếm theo số tiền, cao → thấp hoặc thấp → cao
-• Chuyển tab, đổi tháng và lọc Chi/Thu mượt hơn, kể cả khi bấm nhanh
-• Mở app: Trang chủ hiện sẵn ngay khi màn hình chờ mờ đi
-• Màn Tìm kiếm gọn hơn: nút chọn thời gian chỉ còn biểu tượng lịch
+• Vuốt để xóa một khoản giờ sẽ hỏi lại trước, tránh trượt tay xóa nhầm. Xóa rồi vẫn có nút Hoàn tác
 </vi>
 <en-US>
-Version 1.5.0
+Version 1.5.1
 
-• New: sort Search results by amount, high → low or low → high
-• Smoother tab switching, month changes and Expense/Income filters, even with quick taps
-• App start: Home is ready as soon as the opening screen fades
-• Tidier Search: the date filter is now just a calendar icon
+• Swiping to delete an entry now asks first, so a slip of the finger won't remove it. Undo is still there afterwards
 </en-US>
