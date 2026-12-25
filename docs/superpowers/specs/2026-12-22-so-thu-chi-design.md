@@ -43,7 +43,7 @@ Tìm kiếm được đưa thẳng ra thanh dưới, thay cho nút nhỏ ở gó
 - Chọn tháng; tổng Chi, Thu, Số dư của tháng đó.
 - Danh sách nhóm theo ngày, mới nhất trước, mỗi ngày có tổng thu và chi.
 - Mỗi dòng: icon danh mục, ghi chú (trống thì hiện tên danh mục), số tiền.
-- Chạm để sửa. Vuốt để xóa, có nút Hoàn tác.
+- Chạm để sửa. Vuốt để xóa, hỏi lại trước khi xóa, có nút Hoàn tác.
 
 ### Thêm / Sửa
 ```

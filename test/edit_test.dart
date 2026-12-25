@@ -83,7 +83,7 @@ void main() {
     expect(store.records, isEmpty);
   });
 
-  testWidgets('trang chủ: tổng tháng, vuốt xóa và hoàn tác', (t) async {
+  testWidgets('trang chủ: tổng tháng, vuốt xóa phải hỏi lại, hoàn tác được', (t) async {
     await add(t, 'Phở', 'Ăn uống', 45000, today);
     await add(t, '', 'Lương', 9000000, today);
     await add(t, 'Năm xưa', 'Ăn uống', 1, '2020-01-01');
@@ -93,6 +93,12 @@ void main() {
     expect(find.text('Lương'), findsOneWidget);
     await t.drag(find.text('Phở'), const Offset(-500, 0));
     await settle(t);
+    await tap(t, find.text('Hủy'));
+    expect(find.text('Phở').hitTestable(), findsOneWidget);
+    expect(store.records.length, 3);
+    await t.drag(find.text('Phở'), const Offset(-500, 0));
+    await settle(t);
+    await tap(t, find.text('Xóa'));
     expect(find.text('Phở'), findsNothing);
     expect(store.records.length, 2);
     await tap(t, find.text('Hoàn tác'));

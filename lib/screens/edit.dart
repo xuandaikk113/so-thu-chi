@@ -102,8 +102,7 @@ class _EditScreenState extends State<EditScreen> {
   }
 
   Future<void> _delete() async {
-    final yes = await confirm(context,
-        title: tr('Delete this entry?', 'Xóa khoản này?'), body: tr('It will be removed from your records.', 'Khoản này sẽ bị xóa khỏi sổ.'), action: tr('Delete', 'Xóa'));
+    final yes = await confirmDeleteRecord(context);
     if (!yes || !mounted) return;
     final navigator = Navigator.of(context);
     if (await guard(ScaffoldMessenger.of(context), () => _store.deleteRecord(widget.record!.id))) navigator.maybePop();

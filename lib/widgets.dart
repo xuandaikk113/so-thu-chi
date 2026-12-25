@@ -121,6 +121,7 @@ class RecordTile extends StatelessWidget {
 
   Future<bool> _delete(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
+    if (!await confirmDeleteRecord(context)) return false;
     try {
       await store.deleteRecord(record.id);
       messenger
@@ -356,6 +357,9 @@ Future<bool> confirm(BuildContext context, {required String title, required Stri
       ),
     ) ??
     false;
+
+Future<bool> confirmDeleteRecord(BuildContext context) => confirm(context,
+    title: tr('Delete this entry?', 'Xóa khoản này?'), body: tr('It will be removed from your records.', 'Khoản này sẽ bị xóa khỏi sổ.'), action: tr('Delete', 'Xóa'));
 
 /// Chạy một thao tác ghi; báo lỗi thay vì im lặng. Trả về true khi xong.
 Future<bool> guard(ScaffoldMessengerState messenger, Future<void> Function() work) async {
